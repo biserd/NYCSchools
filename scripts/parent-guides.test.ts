@@ -63,7 +63,18 @@ assert.ok(!matchesSeoLanding(school({ hs_admission_method: 'Unscreened' }), scre
 assert.ok(matchesSeoLanding(school({ hs_admission_method: 'Screened With Assessment' }), screened));
 
 const routes = new Set(PARENT_GUIDES.map(parentGuidePath));
-assert.equal(routes.size, 12);
+assert.equal(routes.size, PARENT_GUIDES.length, 'Guide canonical paths must be unique');
+assert.equal(routes.size, 14);
+for (const slug of ['private-schools-manhattan', 'kips-bay-pre-k']) {
+  const entry = guide(slug);
+  assert.equal(entry.reviewedAt, '2026-11-28');
+  assert.equal(entry.verified?.rows.length, 3);
+  for (const row of entry.verified!.rows) {
+    assert.match(row.profile!, /^\/(?:private-school|school)\//);
+    assert.equal(row.cells.length, entry.verified!.columns.length);
+    assert.ok(row.sources.every(s => s.href.startsWith('https://')));
+  }
+}
 const shortlists2027 = new Map([
   ['best-nyc-pre-k-programs-2027', { rows: 5, next: '/guides/nyc-3k-prek-applications-2027', evidence: ['Birth-to-5', 'Children enrolled'] }],
   ['best-nyc-kindergarten-schools-2027', { rows: 6, next: '/guides/nyc-kindergarten-admissions-2027', evidence: ['Spring 2026 grade 3', 'not kindergarten', 'Children enrolled'] }],
@@ -104,7 +115,17 @@ for (const page of PARENT_GUIDES) {
   assert.match(html, /Your next step/);
   assert.ok(html.includes(page.reviewedAt || '2026-10-25'));
   for (const link of page.related) if (link.href.startsWith('/guides/')) assert.ok(routes.has(link.href), link.href);
-  if (page.kind === 'editorial') {
+  if (page.verified?.layout === 'cards') {
+    const evidence = page.verified;
+    assert.equal(evidence.rows.length, 3);
+    assert.equal((html.match(/Check school sources/g) ?? []).length, 3);
+    for (const row of evidence.rows) {
+      assert.equal(row.cells.length, evidence.columns.length);
+      assert.ok(row.profile && html.includes(`href="${row.profile}"`));
+      assert.ok(row.sources.length >= 2 && row.sources.every(source => source.href.startsWith('https://')));
+    }
+    for (const fact of page.privateScope ? ['$71,200', '$2,870', '2026–27'] : ['5:50 p.m.', '$51,000', '02M281']) assert.ok(html.includes(fact), fact);
+  } else if (page.kind === 'editorial') {
     const evidence = page.verified!;
     assert.ok(evidence.rows.length >= (earlyYears2027.has(page.slug) ? 2 : 4));
     const shortlist = shortlists2027.get(page.slug);
@@ -189,7 +210,8 @@ try {
       assert.match(html, /id="shortlist-guide-data"/);
       assert.match(html, page.shortlistMode === 'kindergarten' ? /75%/ : /Family responses: <!-- -->120|Family responses: 120/);
       assert.doesNotMatch(html, /Official sources/);
-    } else if (page.kind === 'editorial') assert.match(html, /Official sources/);
+    } else if (page.verified?.layout === 'cards') assert.match(html, /Check school sources/);
+    else if (page.kind === 'editorial') assert.match(html, /Official sources/);
     else if (page.kind !== 'zones') assert.match(html, /What our school records show/);
   }
   assert.equal(await renderSeoHtml('/guides/unknown-page', template), null);

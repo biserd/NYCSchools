@@ -24,6 +24,12 @@ assert.equal(privateSchoolServesStage(privateSchool({lowestGrade:'12',highestGra
 assert.equal(privateDirectoryPath('Brooklyn','elementary'), '/private-schools?borough=Brooklyn&grade=elementary#school-results');
 assert.equal(privateDirectoryPath('unknown','unknown'), '/private-schools#school-results');
 const origin = 'https://nycschoolsratings.com';
+const feeRows = buildParentGuideData(getParentGuide('private-schools-manhattan')!, [], [
+  privateSchool({ncesId:'00935216', name:'Friends Seminary', borough:'Manhattan'}),
+  privateSchool({ncesId:'other', name:'Friends Seminary', borough:'Manhattan'}),
+]).rows;
+assert.match(feeRows.find(r=>r.id==='00935216')!.cells.at(-1)!, /\$68,700.*Kindergarten, 2026–27/);
+assert.match(feeRows.find(r=>r.id==='other')!.cells.at(-1)!, /Not independently verified/);
 assert.deepEqual(guideActionParams('/blog/best-nyc-middle-schools-2026?query=example','/family?child=example#calendar',origin,'intro'), {guide_path:'/blog/best-nyc-middle-schools-2026',destination_path:'/family',action:'reminders',placement:'intro'}, 'event slices use pathnames, not queries or fragments');
 assert.equal(guideActionParams('/blog/example','https://www.schools.nyc.gov/compare',origin,'intro'), null, 'external official links are not product actions');
 assert.equal(guideActionParams('/blog/example','/pricing',origin,'intro'), null, 'purchase tracking remains outside this change');
@@ -57,6 +63,13 @@ try {
   assert.ok(guide?.includes('2026-11-07'));
   assert.ok(!guide?.includes('Bank Street'), 'Brooklyn guide does not inherit Manhattan tuition examples');
   const sitemap = await sitemapByName('guides');
+  for (const slug of ['private-schools-manhattan','kips-bay-pre-k']) {
+    assert.ok(sitemap?.includes(`<loc>https://nycschoolsratings.com/guides/${slug}</loc>\n    <lastmod>2026-11-28</lastmod>`));
+  }
+  const benefits = await renderSeoHtml('/benefits',template);
+  assert.ok(benefits?.includes('Do you need to pay to compare NYC schools?'));
+  assert.ok(benefits?.includes('rel="canonical" href="https://nycschoolsratings.com/benefits"'));
+  for (const href of ['/guides/private-schools-manhattan','/guides/kips-bay-pre-k','/compare/02M116-vs-02M281','/pricing#checkout']) assert.ok(benefits?.includes(`href="${href}"`),href);
   assert.ok(sitemap?.includes('<loc>https://nycschoolsratings.com/guides/private-schools-brooklyn</loc>\n    <lastmod>2026-11-07</lastmod>'));
 } finally { Object.assign(storage,original); clearSeoCache(); }
 console.log('Marketing discovery: scoped school records, grade filters, deep links, CTA markup, SSR canonicals and sitemap passed.');

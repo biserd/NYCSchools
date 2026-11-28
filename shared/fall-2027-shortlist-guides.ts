@@ -48,6 +48,7 @@ export const FALL_2027_SHORTLIST_GUIDES: ParentGuide[] = [
     sources: [officialPreK, { label: 'MySchools official pre-K directory', href: 'https://www.myschools.nyc/en/schools/pre-k/' }, enrollment, surveys],
     related: [
       { label: 'Browse NYC pre-K profiles by program', href: '/program/prek' },
+      { label: 'Compare three Kips Bay pre-K options', href: '/guides/kips-bay-pre-k' },
       { label: 'Read our 2026 Birth-to-5 survey analysis', href: '/blog/nyc-early-childhood-survey-2026' },
       { label: 'Look for providers that offer multiple early-years programs', href: '/guides/2k-3k-prek-kindergarten-same-school' },
       { label: 'Compare kindergarten options for Fall 2027', href: `/guides/${kindergartenSlug}` },

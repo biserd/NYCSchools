@@ -80,6 +80,7 @@ export const FALL_2027_ADMISSIONS_GUIDES: ParentGuide[] = [
     sources: [timeline, threeK, preK, welcomeCenter],
     related: [
       { label: 'Browse NYC 3-K program profiles', href: '/program/3k' },
+      { label: 'Compare local pre-K schedules in Kips Bay', href: '/guides/kips-bay-pre-k' },
       { label: 'Browse NYC pre-K program profiles', href: '/program/prek' },
       { label: 'Find providers offering more than one early-years program', href: '/guides/2k-3k-prek-kindergarten-same-school' },
       { label: 'Read the historical early-years admissions analysis', href: '/blog/nyc-prek-3k-kindergarten-admissions-demand-2025' },

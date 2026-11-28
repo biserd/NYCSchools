@@ -71,6 +71,16 @@ function ShortlistExplorer({ guide, data, pending }: { guide: ParentGuide; data?
 }
 
 function VerifiedExamples({ evidence }: { evidence: NonNullable<ParentGuide['verified']> }) {
+  if (evidence.layout === 'cards') return <section className="my-8 space-y-4" aria-labelledby="verified-examples">
+    <h2 id="verified-examples" className="text-2xl font-semibold">{evidence.heading}</h2>
+    <p className="text-muted-foreground">{evidence.caption}</p>
+    <div className="grid gap-4 lg:grid-cols-3">{evidence.rows.map(row => <section className="flex flex-col gap-4 rounded-xl border bg-card p-5" key={row.name}>
+      <h3 className="text-lg font-semibold">{row.profile ? <GuideAnchor link={{label: row.name, href: row.profile}}/> : row.name}</h3>
+      <dl className="space-y-3">{evidence.columns.map((label,i) => <div key={label}><dt className="text-sm font-semibold">{label}</dt><dd>{row.cells[i]}</dd></div>)}</dl>
+      <details className="mt-auto border-t pt-2 text-sm"><summary className="cursor-pointer py-2">Check school sources</summary><ul className="space-y-2">{row.sources.map(s => <li key={s.href}><GuideAnchor link={s}/></li>)}</ul></details>
+    </section>)}</div>
+    <p className="rounded-lg border border-primary/20 bg-primary/5 p-4"><strong>For your shortlist: </strong>{evidence.takeaway}</p>
+  </section>;
   return <section className="my-8 space-y-4" aria-labelledby="verified-examples">
     <h2 id="verified-examples" className="text-2xl font-semibold">{evidence.heading}</h2>
     <p className="text-sm text-muted-foreground md:hidden">Swipe the table to see all columns and sources.</p>
@@ -126,7 +136,7 @@ export function ParentGuideContent({ guide, data, pending = false }: { guide: Pa
     {guide.verified && (guide.shortlistMode ? <ShortlistExplorer key={guide.slug} guide={guide} data={data} pending={pending} /> : <VerifiedExamples evidence={guide.verified} />)}
     <section aria-labelledby="decision-comparison"><h2 id="decision-comparison" className="text-2xl font-semibold mb-4">What to compare before deciding</h2><div className="overflow-x-auto rounded-lg border" role="region" aria-label="Decision comparison" tabIndex={0}><table className="w-full text-sm"><caption className="sr-only">Decision criteria and their limitations</caption><thead className="bg-muted"><tr>{guide.columns.map(c => <th key={c} scope="col" className={cell}>{c}</th>)}</tr></thead><tbody>{guide.comparison.map((row, i) => <tr key={i}>{row.map((v, j) => j === 0 ? <th scope="row" key={j} className={`${cell} font-medium`}>{v}</th> : <td key={j} className={cell}>{v}</td>)}</tr>)}</tbody></table></div></section>
     {guide.examples && <section className="my-8 space-y-4" aria-labelledby="school-examples"><h2 id="school-examples" className="text-2xl font-semibold">School-source examples: questions to compare</h2><p>Illustrative examples, not a ranked or exhaustive list. School statements were checked on {reviewLabel}; directory survey years are separate.</p><div className="grid md:grid-cols-3 gap-4">{guide.examples.map(example => <section className="border rounded-lg p-5 space-y-3" key={example.name}><h3 className="text-xl font-semibold">{example.name}</h3><p>{example.detail}</p><p className="text-sm">{example.question}</p><GuideAnchor link={example.source}/></section>)}</div></section>}
-    {data ? <GuideEvidence data={data} showRecordSources={guide.slug !== 'private-schools-brooklyn'} /> : guide.kind !== 'zones' && guide.kind !== 'editorial' && <p role="status" className="my-8 rounded-lg border p-5">{pending ? 'Loading the school comparison…' : 'School data is temporarily unavailable. The guidance below is still available; try reloading for the comparison.'}</p>}
+    {data ? <GuideEvidence data={data} showRecordSources={!guide.privateScope} /> : guide.kind !== 'zones' && guide.kind !== 'editorial' && <p role="status" className="my-8 rounded-lg border p-5">{pending ? 'Loading the school comparison…' : 'School data is temporarily unavailable. The guidance below is still available; try reloading for the comparison.'}</p>}
     {guide.slug==='private-elementary-schools-nyc' && <PrivateCostComparison/>}
     {guide.kind==='continuity' && <ContinuityChecks/>}
     <div className="my-10 space-y-8">{guide.questions.map(q => <section key={q.title}><h2 className="text-2xl font-semibold mb-3">{q.title}</h2><p className="text-muted-foreground leading-relaxed">{q.text}</p></section>)}</div>

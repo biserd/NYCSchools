@@ -30,6 +30,7 @@ import { isEarlyChildhoodOnly } from "@shared/schema";
 
 import { storage } from "./storage";
 import { getParentGuide, PARENT_GUIDES, parentGuidePath } from '../shared/parent-guides';
+import { BenefitsContent, benefitsMeta } from '../shared/BenefitsContent';
 import { ParentGuideContent } from '../shared/ParentGuideContent';
 import { MAP_META, PRIVATE_DIRECTORY_META } from '../shared/discovery-pages';
 import { PrivateDirectoryContent } from '../shared/PrivateDirectoryContent';
@@ -961,11 +962,7 @@ const STATIC_ROUTE_META: Record<string, StaticRouteMeta> = {
     heading: 'Find and compare NYC schools in ChatGPT.',
     jsonLd: chatgptPluginSchemas(),
   },
-  "/benefits": {
-    title: "Plan Your NYC School Search with Trusted Data",
-    description: "Turn NYC school data into a transparent shortlist, side-by-side comparison, commute plan, and application checklist.",
-    heading: "Plan Your NYC School Search",
-  },
+  "/benefits": benefitsMeta,
   "/faq": {
     title: "FAQ - Frequently Asked Questions | NYC School Ratings",
     description: "Find answers to common questions about using NYC School Ratings, including how scores are calculated, data sources, and feature guides.",
@@ -1093,6 +1090,8 @@ function renderStaticRoute(path: string, baseHtml: string): string | null {
   const pricingSections = path === '/pricing' ? `${renderToStaticMarkup(React.createElement(PricingHero))}<section id="checkout"><h2>Family Premium — $9.99 per month</h2>${renderToStaticMarkup(React.createElement(PricingPlanFeatures))}<p>Charged at checkout, then billed monthly until canceled. Existing paid plans remain unchanged.</p></section>` : '';
   const crawlerHtml = path === CHATGPT_PLUGIN.path
     ? `<main>${renderToStaticMarkup(React.createElement(ChatGPTPluginContent))}</main>`
+    : path === '/benefits'
+    ? `<main>${renderToStaticMarkup(React.createElement(BenefitsContent))}</main>`
     : path === '/pricing'
     ? `<main>${pricingSections}</main>`
     : `<main><h1>${escapeHtml(meta.heading)}</h1><p>${escapeHtml(meta.description)}</p>${homepageSections}${guideSections}${trustSections}${blogSections}${path === '/features' ? '<p><a href="/chatgpt">Find and compare NYC schools with our ChatGPT plugin</a></p>' : ''}${path === '/map' ? renderToStaticMarkup(React.createElement(MapDiscoveryContent)) : ''}${path === '/private-schools' ? renderToStaticMarkup(React.createElement(PrivateDirectoryContent)) : ''}</main>`;

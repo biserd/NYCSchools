@@ -1,4 +1,5 @@
 import { MIDDLE_SCHOOL_GUIDES } from './middle-school-guides';
+import { MANHATTAN_FAMILY_GUIDES } from './manhattan-family-guides';
 import { FALL_2027_ADMISSIONS_GUIDES } from './fall-2027-admissions-guides';
 import { FALL_2027_SHORTLIST_GUIDES } from './fall-2027-shortlist-guides';
 
@@ -8,11 +9,11 @@ export type ParentGuide = {
   slug: string; title: string; description: string; answer: string;
   kind: 'zones' | 'private' | 'continuity' | 'comparison' | 'editorial'; dbns?: string[];
   reviewedAt?: string;
-  privateScope?: { borough: string; elementaryOnly: boolean };
+  privateScope?: { borough: string; elementaryOnly: boolean; tuition?: { column: number; scope: string } };
   examples?: Array<{ name: string; detail: string; question: string; source: GuideLink }>;
   shortlistMode?: 'pre-k' | 'kindergarten';
   verified?: {
-    heading: string; caption: string; firstColumn?: string; columns: string[]; takeaway: string;
+    heading: string; caption: string; firstColumn?: string; columns: string[]; takeaway: string; layout?: 'cards';
     rows: Array<{ name: string; profile?: string; cells: string[]; sources: GuideLink[]; dbKey?: string }>;
   };
   questions: Array<{ title: string; text: string }>;
@@ -90,7 +91,7 @@ export const PARENT_GUIDES: ParentGuide[] = [
       { title: 'Keep admissions and aid comparisons in the same year', text: 'Use the same intended entry year on every inquiry. Ask about entry grades, required visits or assessments, application and aid deadlines, fees and after-school costs. A grade in an older directory record does not establish an available seat, and continued attendance between divisions is not guaranteed by a long grade span.' },
     ],
     sources: [{ label: 'NCES private-school directory: scope and data years', href: 'https://nces.ed.gov/surveys/pss/privateschoolsearch/aboutdata.asp' }, { label: 'Brooklyn Friends school-source example', href: 'https://brooklynfriends.org/private-schools-brooklyn-brooklyn-friends-school-difference/' }, { label: 'Packer school-source example', href: 'https://www.packer.edu/admissions/welcome' }, { label: 'Saint Ann’s school-source example', href: 'https://saintannsny.org/about/' }],
-    related: [{ label: 'NYC private middle-school guide', href: '/guides/private-middle-schools-nyc' }, { label: 'NYC private elementary comparison guide', href: '/guides/private-elementary-schools-nyc' }, { label: 'All NYC private schools', href: '/private-schools' }, { label: 'Brooklyn public-school options', href: '/nyc-schools/brooklyn' }],
+    related: [{ label: 'Compare Manhattan private schools and tuition', href: '/guides/private-schools-manhattan' }, { label: 'NYC private middle-school guide', href: '/guides/private-middle-schools-nyc' }, { label: 'NYC private elementary comparison guide', href: '/guides/private-elementary-schools-nyc' }, { label: 'All NYC private schools', href: '/private-schools' }, { label: 'Brooklyn public-school options', href: '/nyc-schools/brooklyn' }],
     next: { label: 'Browse Brooklyn private-school profiles', href: '/private-schools?borough=Brooklyn#school-results' },
   },
   {
@@ -156,6 +157,7 @@ export const PARENT_GUIDES: ParentGuide[] = [
   ...MIDDLE_SCHOOL_GUIDES,
   ...FALL_2027_ADMISSIONS_GUIDES,
   ...FALL_2027_SHORTLIST_GUIDES,
+  ...MANHATTAN_FAMILY_GUIDES,
 ];
 export const getParentGuide = (slug: string) => PARENT_GUIDES.find(g => g.slug === slug);
 export const parentGuidePath = (guide: Pick<ParentGuide, 'slug'>) => `/guides/${guide.slug}`;
