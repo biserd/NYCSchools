@@ -108,6 +108,18 @@ async function getUserLimits(userId: string | undefined): Promise<typeof FREE_TI
 }
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  app.get('/api/high-school-discovery/:scope', async (req, res) => {
+    const scope = req.params.scope;
+    if (scope !== 'queens' && scope !== 'examples' && scope !== 'specialized') return res.status(404).json({ error: 'Directory not found' });
+    try {
+      const { loadHighSchoolDiscovery } = await import('./highSchoolDiscovery');
+      const data = await loadHighSchoolDiscovery(scope);
+      res.set('Cache-Control', 'public, max-age=300').json(data);
+    } catch (error) {
+      console.error('[HIGH_SCHOOL_DISCOVERY] Dataset unavailable', error);
+      res.set('Cache-Control', 'no-store').status(503).json({ error: 'Directory temporarily unavailable' });
+    }
+  });
   app.get('/api/ranking-reports/:stage', async (req,res) => {
     const stage = req.params.stage;
     if (stage !== 'elementary' && stage !== 'middle') return res.status(404).json({error:'Report not found'});

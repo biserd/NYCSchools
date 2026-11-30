@@ -61,6 +61,7 @@ const SchoolGuidePage = lazy(() => import("@/pages/school-guide"));
 const ExploreSchoolsPage = lazy(() => import("@/pages/explore-schools"));
 const SeoLandingPage = lazy(() => import("@/pages/seo-landing"));
 const ParentGuidePage = lazy(() => import("@/pages/parent-guide"));
+const QueensHighSchoolsPage = lazy(() => import("@/pages/queens-high-schools"));
 const MethodologyPage = lazy(() => import("@/pages/methodology"));
 const AboutPage = lazy(() => import("@/pages/about"));
 const KinderLearnerPage = lazy(() => import("@/pages/kinderlearner"));
@@ -210,6 +211,7 @@ function Router() {
           <SchoolGuidePage />
         </Route>
         <Route path="/explore-schools"><ExploreSchoolsPage /></Route>
+        <Route path="/guides/queens-high-schools"><QueensHighSchoolsPage /></Route>
         <Route path="/guides/:slug"><ParentGuidePage /></Route>
         <Route path="/district/:slug"><SeoLandingPage kind="district" /></Route>
         <Route path="/neighborhood/:slug"><SeoLandingPage kind="neighborhood" /></Route>

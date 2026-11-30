@@ -97,11 +97,12 @@ export const blogPosts: BlogPost[] = [
   },
   {
     slug: "best-nyc-middle-schools-2026",
-    title: "Best NYC Middle Schools 2026: Top Programs for Grades 6-8",
-    description: "Compare NYC middle schools by borough using dated assessments, participation and survey context, with fall 2027 admissions guidance and clear missing-data limits.",
+    title: "Best Middle Schools in NYC: Compare by Borough (2026)",
+    seoTitle: "Best Middle Schools in NYC: Compare by Borough (2026)",
+    description: "Shortlist NYC middle schools by borough. Compare same-year reading and math results, check program eligibility, and verify the Fall 2027 admissions dates.",
     author: "NYC School Ratings Team",
     publishedAt: "2026-01-05",
-    updatedAt: "2026-11-07",
+    updatedAt: "2026-11-29",
     readTime: "14 min read",
     category: "School Rankings",
     tags: ["Middle Schools", "Best Schools", "NYC Schools", "School Rankings", "Grades 6-8", "2026"]

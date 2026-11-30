@@ -106,9 +106,9 @@ const PROGRAM_CONFIG: Array<{ slug: string; name: string; program: NonNullable<S
 
 export const PROGRAM_LANDINGS: SeoLanding[] = PROGRAM_CONFIG.map(({ slug, name, program, relatedRefs }) => ({
   kind: "program", slug, name, program, relatedRefs,
-  title: `${name} Programs in NYC Schools`,
-  description: `Find and compare NYC schools reporting ${name.toLowerCase()} options, with ratings, enrollment, and school-level details.`,
-  intro: `Explore NYC schools that report ${name.toLowerCase()} options. Offerings and admissions rules can change, so verify the current program directly with the school and NYC Public Schools.`,
+  title: program === 'specialized' ? 'Specialized High Schools in NYC: SHSAT & Auditions' : `${name} Programs in NYC Schools`,
+  description: program === 'specialized' ? 'See all nine specialized high schools in NYC, which eight use the SHSAT, and how to apply separately to LaGuardia for Fall 2027.' : `Find and compare NYC schools reporting ${name.toLowerCase()} options, with ratings, enrollment, and school-level details.`,
+  intro: program === 'specialized' ? 'Compare all nine schools by borough and know which application route to follow for Fall 2027.' : `Explore NYC schools that report ${name.toLowerCase()} options. Offerings and admissions rules can change, so verify the current program directly with the school and NYC Public Schools.`,
 }));
 
 export const SEO_LANDINGS = [...DISTRICT_LANDINGS, ...NEIGHBORHOOD_LANDINGS, ...PROGRAM_LANDINGS];

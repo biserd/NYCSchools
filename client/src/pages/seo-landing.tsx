@@ -13,11 +13,16 @@ import { calculateOverallScore } from "@shared/school-utils";
 import { ClassroomPilotPreview } from "@/components/ClassroomPilotPreview";
 import { DistrictClassSizes } from "@/components/CityClassSizes";
 import { getRelatedSeoLandings, getSeoLanding, getSeoLandingPath, matchesSeoLanding, type SeoLandingKind } from "@shared/seo-landings";
+import { SpecializedSchoolGuide } from "@shared/HighSchoolDiscoveryContent";
+import { SPECIALIZED_SLUG } from "@shared/high-school-discovery";
+import { useHighSchoolDiscovery } from "@/hooks/use-high-school-discovery";
 
 export default function SeoLandingPage({ kind }: { kind: SeoLandingKind }) {
   const { slug = "" } = useParams<{ slug: string }>();
   const landing = getSeoLanding(kind, slug);
-  const { data: schools = [], isLoading, isError } = useQuery<School[]>({ queryKey: ["/api/schools"] });
+  const specialized = kind === 'program' && slug === SPECIALIZED_SLUG;
+  const verifiedSchools = useHighSchoolDiscovery('specialized', specialized);
+  const { data: schools = [], isLoading, isError } = useQuery<School[]>({ queryKey: ["/api/schools"], enabled: !specialized });
   const matches = landing
     ? schools.filter((school) => matchesSeoLanding(school, landing)).sort((a, b) => a.name.localeCompare(b.name))
     : [];
@@ -36,6 +41,7 @@ export default function SeoLandingPage({ kind }: { kind: SeoLandingKind }) {
           <h1 className="text-3xl md:text-5xl font-bold mt-2 mb-4">{landing.title}</h1>
           <p className="text-lg text-muted-foreground">{landing.intro}</p>
         </header>
+        {specialized ? <SpecializedSchoolGuide profiles={Object.fromEntries((verifiedSchools.data ?? []).map(s => [s.dbn, s.href]))} /> : <>
         <section className="rounded-lg border bg-muted/30 p-4 mb-8 text-sm">
           <strong>How to use this guide:</strong> The complete directory below is alphabetical, not a cross-age ranking. Compare schools within the same stage and dated measures. Data comes from NYSED and NYC Public Schools; verify programs, admission rules and zones with official sources. <Link className="text-primary underline" href="/methodology">Read the methodology</Link>.
         </section>
@@ -55,6 +61,7 @@ export default function SeoLandingPage({ kind }: { kind: SeoLandingKind }) {
           <p className="text-sm text-muted-foreground mb-4">These guides share districts, neighborhoods, programs, or schools with this collection.</p>
           <div className="flex flex-wrap gap-2">{related.map((item) => <Button asChild key={`${item.kind}-${item.slug}`} variant="outline" size="sm"><Link href={getSeoLandingPath(item)}>{item.name}</Link></Button>)}</div>
         </section>
+        </>}
       </main>
       <Footer />
     </div>

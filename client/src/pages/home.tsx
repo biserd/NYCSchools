@@ -1043,6 +1043,7 @@ export default function Home() {
               <p className="text-muted-foreground mt-2">Move between district, neighborhood, and program collections built from the same school data.</p>
             </div>
             <Button variant="outline" asChild><Link href="/explore-schools">View all school guides</Link></Button>
+            <Link href="/nyc-schools/high-schools" className="inline-flex min-h-11 items-center px-3 text-sm font-medium text-primary underline">Compare NYC public high schools</Link>
           </div>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             {FEATURED_SEO_LANDINGS.map((landing) => (

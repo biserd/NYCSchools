@@ -90,14 +90,14 @@ export const SCHOOL_GUIDES: SchoolGuide[] = [
   },
   {
     slug: "high-schools",
-    title: "Best High Schools in NYC | Compare Graduation & College Readiness",
-    description: "Compare NYC high schools by graduation rate, college readiness, AP offerings, programs, admissions methods, climate, and commute fit.",
-    heading: "Compare NYC High Schools",
+    title: "Best Public High Schools in NYC | Compare Schools",
+    description: "Compare NYC public high schools using dated graduation results and admissions pathways. See where to check college preparation, programs and commute fit.",
+    heading: "Compare NYC Public High Schools",
     eyebrow: "NYC high school guide",
     intro: "Compare graduation, college-readiness, course offerings, student experience, admissions methods, and commute fit before building a high-school application list.",
     searchHref: "/?grade=HighSchool",
     searchLabel: "Browse high schools",
-    highlights: ["Review graduation and college-readiness data", "Compare admissions methods and programs", "Build a diversified application list"],
+    highlights: ["Compare reported graduation outcomes", "Check admissions methods and programs", "Build a balanced application list"],
   },
   {
     slug: "dual-language",

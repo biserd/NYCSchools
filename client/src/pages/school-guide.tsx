@@ -3,6 +3,9 @@ import { KinderLearnerResourceLink } from '@shared/KinderLearnerResourceLink';
 import { ScoreMoversTeaser } from '@shared/ScoreMoversTeaser';
 import { ArrowRight, CheckCircle2, Search } from "lucide-react";
 import { SCHOOL_GUIDE_BY_SLUG } from "@shared/school-guides";
+import { CityHighSchoolComparison } from "@shared/HighSchoolDiscoveryContent";
+import { QUEENS_FINDER } from "@shared/high-school-discovery";
+import { useHighSchoolDiscovery } from "@/hooks/use-high-school-discovery";
 import { AppHeader } from "@/components/AppHeader";
 import { Footer } from "@/components/Footer";
 import { SEOHead } from "@/components/SEOHead";
@@ -15,6 +18,7 @@ import { getSeoLandingPath, getSeoLandingsForSchoolGuide } from "@shared/seo-lan
 export default function SchoolGuidePage() {
   const [, params] = useRoute("/nyc-schools/:slug");
   const guide = params?.slug ? SCHOOL_GUIDE_BY_SLUG.get(params.slug) : undefined;
+  const outcomes = useHighSchoolDiscovery('examples', guide?.slug === 'high-schools');
 
   if (!guide) return <NotFound />;
 
@@ -59,6 +63,8 @@ export default function SchoolGuidePage() {
         </section>
 
         <section className="mx-auto max-w-5xl px-4 py-12">
+          {guide.slug === 'high-schools' && <div className="mb-10"><CityHighSchoolComparison schools={outcomes.data} pending={outcomes.isPending} /></div>}
+          {guide.slug === 'queens' && <p className="mb-8 rounded-lg border bg-primary/5 p-4">Looking for grades 9–12? <Link href={QUEENS_FINDER.path} className="font-semibold text-primary underline">Find and compare public high schools in Queens</Link>.</p>}
           <h2 className="mb-6 text-2xl font-semibold">What you can compare</h2>
           {guide.slug === 'high-schools' && <ScoreMoversTeaser stage="high"/>}
           <div className="grid gap-4 md:grid-cols-3">

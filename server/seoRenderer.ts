@@ -30,6 +30,9 @@ import { isEarlyChildhoodOnly } from "@shared/schema";
 
 import { storage } from "./storage";
 import { getParentGuide, PARENT_GUIDES, parentGuidePath } from '../shared/parent-guides';
+import { QUEENS_FINDER, SPECIALIZED_SLUG, type DiscoveryScope, type FinderSchool } from '../shared/high-school-discovery';
+import { CityHighSchoolComparison, QueensHighSchoolFinder, SpecializedSchoolGuide } from '../shared/HighSchoolDiscoveryContent';
+import { loadHighSchoolDiscovery } from './highSchoolDiscovery';
 import { BenefitsContent, benefitsMeta } from '../shared/BenefitsContent';
 import { ParentGuideContent } from '../shared/ParentGuideContent';
 import { MAP_META, PRIVATE_DIRECTORY_META } from '../shared/discovery-pages';
@@ -1084,7 +1087,7 @@ function renderStaticRoute(path: string, baseHtml: string): string | null {
       <p>Short, parent-guided learning adventures in letters, numbers and thinking for ages 3–6, made by the NYC School Ratings team.</p>
       <p><a href="https://kinderlearner.com/" target="_blank" rel="noopener">Explore KinderLearner</a></p>
     </section>` : "";
-  const guideSections = path === "/explore-schools" ? `<section><h2>Browse all school guides</h2><ul>${SEO_LANDINGS.map((landing) => `<li><a href="${escapeAttr(getSeoLandingPath(landing))}">${escapeHtml(landing.name)}</a></li>`).join("")}</ul><h2>Parent decision guides and comparisons</h2><ul>${PARENT_GUIDES.map(guide => `<li><a href="${parentGuidePath(guide)}">${escapeHtml(guide.title)}</a><p>${escapeHtml(guide.description)}</p></li>`).join('')}</ul></section>` : "";
+  const guideSections = path === "/explore-schools" ? `<section><h2>Browse all school guides</h2><p><a href="${QUEENS_FINDER.path}">Find and compare public high schools in Queens</a></p><ul>${SEO_LANDINGS.map((landing) => `<li><a href="${escapeAttr(getSeoLandingPath(landing))}">${escapeHtml(landing.name)}</a></li>`).join("")}</ul><h2>Parent decision guides and comparisons</h2><ul>${PARENT_GUIDES.map(guide => `<li><a href="${parentGuidePath(guide)}">${escapeHtml(guide.title)}</a><p>${escapeHtml(guide.description)}</p></li>`).join('')}</ul></section>` : "";
   const trustSections = path === "/methodology" ? `<section><h2>How ratings work</h2><p>For schools with sufficient data, the score combines academics (40%), climate (30%), and progress (30%). Ratings are withheld when required data or sufficient test participation is unavailable.</p><h2>Official sources</h2><ul><li><a href="https://infohub.nyced.org/reports/academics/test-results">NYC Public Schools test results</a></li><li><a href="https://infohub.nyced.org/reports/school-quality">School Quality Reports and Surveys</a></li><li><a href="https://schoolsearch.schools.nyc/">Official NYC School Search</a></li></ul></section>` : "";
   const blogSections = path === '/blog' ? `<section><h2>All articles</h2><ul>${blogPosts.map(post => `<li><h3><a href="/blog/${escapeAttr(post.slug)}">${escapeHtml(post.title)}</a></h3><p>${escapeHtml(post.description)}</p></li>`).join('')}</ul></section>` : '';
   const pricingSections = path === '/pricing' ? `${renderToStaticMarkup(React.createElement(PricingHero))}<section id="checkout"><h2>Family Premium — $9.99 per month</h2>${renderToStaticMarkup(React.createElement(PricingPlanFeatures))}<p>Charged at checkout, then billed monthly until canceled. Existing paid plans remain unchanged.</p></section>` : '';
@@ -1108,7 +1111,32 @@ function renderStaticRoute(path: string, baseHtml: string): string | null {
   });
 }
 
-function renderSchoolGuide(slug: string, baseHtml: string): string | null {
+async function discoveryData(scope: DiscoveryScope) {
+  return loadHighSchoolDiscovery(scope).catch(error => {
+    console.error('[HIGH_SCHOOL_DISCOVERY_SSR] Dataset unavailable', error);
+    return undefined;
+  });
+}
+
+function withDiscoverySeed(html: string, scope: DiscoveryScope, data?: FinderSchool[]) {
+  if (!data) return html + '<!-- discovery-data-temporarily-unavailable -->';
+  const seed = JSON.stringify(data).replace(/</g, '\\u003c');
+  return html.replace('</body>', () => `<script type="application/json" id="high-school-discovery-${scope}">${seed}</script></body>`);
+}
+
+async function renderQueensFinder(baseHtml: string): Promise<string> {
+  const meta = QUEENS_FINDER;
+  const canonical = SITE_ORIGIN + meta.path;
+  const data = await discoveryData('queens');
+  const content = renderToStaticMarkup(React.createElement(QueensHighSchoolFinder, { data }));
+  return withDiscoverySeed(applyMeta(baseHtml, {
+    title: meta.title, description: meta.description, canonical, bootHeading: meta.heading,
+    serverHtml: `<main data-server-rendered="true">${content}</main>`,
+    jsonLd: { '@context': 'https://schema.org', '@type': 'CollectionPage', name: meta.heading, description: meta.description, url: canonical, dateModified: meta.updated },
+  }), 'queens', data);
+}
+
+async function renderSchoolGuide(slug: string, baseHtml: string): Promise<string | null> {
   const guide = SCHOOL_GUIDE_BY_SLUG.get(slug);
   if (!guide) return null;
   const path = `/nyc-schools/${guide.slug}`;
@@ -1130,19 +1158,35 @@ function renderSchoolGuide(slug: string, baseHtml: string): string | null {
   };
   const relatedGuides = getSeoLandingsForSchoolGuide(slug);
   const content = `<main data-server-rendered="true"><p>${escapeHtml(guide.eyebrow)}</p><h1>${escapeHtml(guide.heading)}</h1><p>${escapeHtml(guide.intro)}</p><h2>What you can compare</h2><ul>${guide.highlights.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul><p><a href="${escapeAttr(guide.searchHref)}">${escapeHtml(guide.searchLabel)}</a></p>${relatedGuides.length ? `<h2>Related school guides</h2><ul>${relatedGuides.map((related) => `<li><a href="${escapeAttr(getSeoLandingPath(related))}">${escapeHtml(related.name)}</a></li>`).join("")}</ul>` : ""}</main>`;
-  return applyMeta(baseHtml, {
+  const outcomes = slug === 'high-schools' ? await discoveryData('examples') : undefined;
+  const extra = slug === 'high-schools'
+    ? renderToStaticMarkup(React.createElement(CityHighSchoolComparison, { schools: outcomes }))
+    : slug === 'queens' ? `<p><a href="${QUEENS_FINDER.path}">Find and compare public high schools in Queens</a></p>` : '';
+  const html = applyMeta(baseHtml, {
     title: guide.title,
     description: guide.description,
     canonical,
     jsonLd: [collectionPage, breadcrumb],
     bootHeading: guide.heading,
-    serverHtml: content + (slug === 'high-schools' ? renderToStaticMarkup(React.createElement(ScoreMoversTeaser, {stage:'high'})) : '') + (slug === 'elementary-schools' ? renderToStaticMarkup(React.createElement(KinderLearnerResourceLink, {stage:'kindergarten'})) : ''),
+    serverHtml: content.replace('</main>', () => extra + '</main>') + (slug === 'high-schools' ? renderToStaticMarkup(React.createElement(ScoreMoversTeaser, {stage:'high'})) : '') + (slug === 'elementary-schools' ? renderToStaticMarkup(React.createElement(KinderLearnerResourceLink, {stage:'kindergarten'})) : ''),
   });
+  return slug === 'high-schools' ? withDiscoverySeed(html, 'examples', outcomes) : html;
 }
 
 async function renderSeoLanding(kind: string, slug: string, baseHtml: string): Promise<string | null> {
   const landing = getSeoLanding(kind, slug);
   if (!landing) return null;
+  if (kind === 'program' && slug === SPECIALIZED_SLUG) {
+    const data = await discoveryData('specialized');
+    const profiles = Object.fromEntries((data ?? []).map(s => [s.dbn, s.href]));
+    const canonical = SITE_ORIGIN + getSeoLandingPath(landing);
+    const content = renderToStaticMarkup(React.createElement(SpecializedSchoolGuide, { profiles }));
+    return withDiscoverySeed(applyMeta(baseHtml, {
+      title: landing.title, description: landing.description, canonical, bootHeading: landing.title,
+      serverHtml: `<main data-server-rendered="true"><h1>${escapeHtml(landing.title)}</h1><p>${escapeHtml(landing.intro)}</p>${content}</main>`,
+      jsonLd: { '@context': 'https://schema.org', '@type': 'CollectionPage', name: landing.title, url: canonical },
+    }), 'specialized', data);
+  }
   const allSchools = (await storage.getSchools()) as School[];
   const schools = allSchools
     .filter((school) => matchesSeoLanding(school, landing))
@@ -1266,6 +1310,8 @@ export async function renderSeoHtml(
         .replace('</head>', `<link rel="stylesheet" href="${KINDERLEARNER.stylesheet}" data-kinderlearner="true" /></head>`);
     } else if (result) {
       // Static landing page metadata is complete.
+    } else if (path === QUEENS_FINDER.path) {
+      result = await renderQueensFinder(baseHtml);
     } else if ((m = path.match(/^\/guides\/([^/]+)$/))) {
       const guide = getParentGuide(m[1]);
       if (!guide) return null;
@@ -1318,11 +1364,11 @@ export async function renderSeoHtml(
     } else if ((m = path.match(/^\/compare\/([^/]+)$/))) {
       result = await renderCompare(m[1], baseHtml);
     } else if ((m = path.match(/^\/nyc-schools\/([^/]+)$/))) {
-      result = renderSchoolGuide(m[1], baseHtml);
+      result = await renderSchoolGuide(m[1], baseHtml);
     } else if ((m = path.match(/^\/(district|neighborhood|program)\/([^/]+)$/))) {
       result = await renderSeoLanding(m[1], m[2], baseHtml);
     }
-    if (result && !result.includes('<!-- ranking-data-temporarily-unavailable -->')) cacheSet(cacheKey, result);
+    if (result && !result.includes('<!-- ranking-data-temporarily-unavailable -->') && !result.includes('<!-- discovery-data-temporarily-unavailable -->')) cacheSet(cacheKey, result);
     return result;
   } catch (err) {
     console.error("[SEO_RENDERER] error for", path, err);
