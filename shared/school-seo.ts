@@ -2,6 +2,7 @@ import { schoolBorough, programLabels, schoolDisplayName } from "./early-childho
 import { isEarlyChildhoodOnly } from "./school-utils";
 import { type School } from "./schema";
 import { calculateOverallScore, getAssessmentConfidence } from "./school-utils";
+import { isSpecializedHighSchool } from "./specialized-high-schools";
 
 function boroughFromDbn(dbn: string): string {
   switch (dbn.charAt(2).toUpperCase()) {
@@ -27,12 +28,13 @@ export function getSchoolSeoMeta(school: School): { title: string; description: 
   };
   const overall = calculateOverallScore(school);
   const borough = schoolBorough(school) || "New York";
-  const highSchool = isHighSchool(school);
+  const specialized = isSpecializedHighSchool(school.dbn);
+  const highSchool = specialized || isHighSchool(school);
   const lowAssessmentConfidence = !highSchool && getAssessmentConfidence(school) === "low";
   const titleParts = [overall < 0 ? (lowAssessmentConfidence ? "Rating Withheld" : "Rating Unavailable") : `Rating ${overall}/100`];
 
   if (highSchool) {
-    if (school.is_specialized_hs) titleParts.push("Specialized HS");
+    if (specialized) titleParts.push("Specialized HS");
     if (school.graduation_rate_4yr != null) titleParts.push(`${school.graduation_rate_4yr}% Graduation`);
   } else {
     if (school.ela_proficiency != null) titleParts.push(`ELA ${school.ela_proficiency}%`);

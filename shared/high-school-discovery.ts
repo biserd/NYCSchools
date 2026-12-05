@@ -1,12 +1,12 @@
 import { gradeRange } from './ranking-report';
 import { getSchoolSlug } from './school-utils';
+import { isSpecializedHighSchool, specializedAdmissionMethod } from './specialized-high-schools';
+export { SPECIALIZED_SCHOOLS, SPECIALIZED_SLUG, SPECIALIZED_SOURCE } from './specialized-high-schools';
 
 const admissionsRoot = 'https://www.schools.nyc.gov/enrollment/enroll-grade-by-grade/';
 export const HIGH_SCHOOL_SOURCE = admissionsRoot + 'high-school';
-export const SPECIALIZED_SOURCE = admissionsRoot + 'specialized-high-schools';
 export const GRADUATION_SOURCE = 'https://infohub.nyced.org/reports/academics/graduation-results';
 export const MYSCHOOLS_HIGH_SCHOOL = 'https://www.myschools.nyc/en/schools/high-school/';
-export const SPECIALIZED_SLUG = 'specialized-high-schools';
 export const QUEENS_FINDER = {
   path: '/guides/queens-high-schools',
   title: 'Public High Schools in Queens, NY | School Finder',
@@ -15,18 +15,6 @@ export const QUEENS_FINDER = {
   updated: '2026-11-29',
 } as const;
 
-// Official NYCPS roster, keyed by DBN rather than the older school-level flag.
-export const SPECIALIZED_SCHOOLS = [
-  { dbn: '10X445', name: 'The Bronx High School of Science', area: 'The Bronx', method: 'SHSAT' },
-  { dbn: '10X696', name: 'High School of American Studies at Lehman College', area: 'The Bronx', method: 'SHSAT' },
-  { dbn: '14K449', name: 'The Brooklyn Latin School', area: 'Brooklyn', method: 'SHSAT' },
-  { dbn: '13K430', name: 'Brooklyn Technical High School', area: 'Brooklyn', method: 'SHSAT' },
-  { dbn: '03M485', name: 'Fiorello H. LaGuardia High School of Music & Art and Performing Arts', area: 'Manhattan', method: 'Audition' },
-  { dbn: '05M692', name: 'High School for Mathematics, Science and Engineering at City College', area: 'Manhattan', method: 'SHSAT' },
-  { dbn: '02M475', name: 'Stuyvesant High School', area: 'Manhattan', method: 'SHSAT' },
-  { dbn: '28Q687', name: 'Queens High School for the Sciences at York College', area: 'Queens', method: 'SHSAT' },
-  { dbn: '31R605', name: 'Staten Island Technical High School', area: 'Staten Island', method: 'SHSAT' },
-] as const;
 export const HIGH_SCHOOL_EXAMPLES = ['25Q525', '02M475'] as const;
 export const HIGH_SCHOOL_METHODS = ['SHSAT', 'Audition', 'Screened', 'Educational option', 'Open', 'Zoned', 'Other recorded method', 'Not verified'] as const;
 export type Method = typeof HIGH_SCHOOL_METHODS[number];
@@ -58,12 +46,22 @@ export function queensIdentity(dbn: string, recordedBorough: string | null) {
   const recognized = ['queens','manhattan','brooklyn','bronx','the bronx','staten island'];
   return name && recognized.includes(name) ? name === 'queens' : dbn[2] === 'Q';
 }
+export function isQueensFinderSchool(s: { dbn: string; grade_band?: string | null; borough?: string | null }) {
+  const range = gradeRange(s.grade_band);
+  return /^\d{2}[MKXQR]\d{3}$/.test(s.dbn) && !!range && range[1] >= 9 && queensIdentity(s.dbn, s.borough ?? null);
+}
+
+export function isQueensFinderDistrict(district: number | undefined) {
+  return district !== undefined && district >= 24 && district <= 30;
+}
+
+export const QUEENS_FINDER_LINK = { href: QUEENS_FINDER.path, label: 'Find and compare public high schools in Queens' } as const;
+
 function isEligible(s: HighSchoolIdentity, scope: DiscoveryScope) {
   if (!/^\d{2}[MKXQR]\d{3}$/.test(s.dbn)) return false;
   if (scope === 'examples') return HIGH_SCHOOL_EXAMPLES.some(id => id === s.dbn);
-  if (scope === 'specialized') return SPECIALIZED_SCHOOLS.some(school => school.dbn === s.dbn);
-  const range = gradeRange(s.grade_band);
-  return !!range && range[1] >= 9 && queensIdentity(s.dbn, s.borough);
+  if (scope === 'specialized') return isSpecializedHighSchool(s.dbn);
+  return isQueensFinderSchool(s);
 }
 
 function methodName(raw: string): Method {
@@ -109,12 +107,12 @@ export function buildHighSchoolDirectory(identities: HighSchoolIdentity[], progr
   const byOutcome = group(outcomes);
   return [...new Map(identities.filter(s => isEligible(s, scope)).map(s => [s.dbn, s])).values()]
     .map((s): FinderSchool => {
-      const official = SPECIALIZED_SCHOOLS.find(school => school.dbn === s.dbn);
+      const official = specializedAdmissionMethod(s.dbn);
       const records = (byProgram.get(s.dbn) ?? []).filter(p => /^20\d\d-(?:20)?\d\d$/.test(p.data_year?.trim() ?? ''));
       const newest = Math.max(...records.map(row => Number(row.data_year!.trim().slice(0, 4))));
       const currentRecords = records.filter(row => Number(row.data_year!.trim().slice(0, 4)) === newest);
       const methods = new Set(currentRecords.flatMap(p => p.admission_method?.trim() ? [methodName(p.admission_method.trim())] : []));
-      if (official) { methods.clear(); methods.add(official.method); }
+      if (official) { methods.clear(); methods.add(official); }
       const programs = [...new Set(currentRecords.flatMap(p => [p.interest_area, p.program_name]).map(p => p?.trim()).filter((p): p is string => !!p))].sort();
       return { dbn: s.dbn, name: s.name, href: `/school/${getSchoolSlug(s)}`, grades: s.grade_band,
         district: s.district, zip: s.zip_code, address: s.address, neighborhood: s.neighborhood,

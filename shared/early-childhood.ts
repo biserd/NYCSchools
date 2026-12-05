@@ -1,6 +1,7 @@
 import { type School } from "./schema";
 import { isEarlyChildhoodOnly } from "./school-utils";
 import { getBoroughFromDBN } from "./boroughMapping";
+import { isSpecializedHighSchool } from "./specialized-high-schools";
 
 export function schoolBorough(school: { dbn: string; borough?: string | null }): string | null {
   return school.borough || getBoroughFromDBN(school.dbn);
@@ -22,6 +23,7 @@ export function normalizeSchool<T extends Partial<School>>(school: T): T {
     school.enrollment === 0 && school.student_teacher_ratio === 0 &&
     (!school.early_childhood_source || school.early_childhood_source.status === "needs_verification");
   const result = { ...school };
+  if (school.dbn) result.is_specialized_hs = isSpecializedHighSchool(school.dbn);
   if (isEarlyChildhoodOnly(school)) {
     result.ela_proficiency = null; result.math_proficiency = null; result.science_proficiency = null;
   }

@@ -1,6 +1,7 @@
 import { db } from "../server/db";
 import { schools } from "../shared/schema";
 import { eq, like, or } from "drizzle-orm";
+import { SPECIALIZED_SCHOOLS, isSpecializedHighSchool } from "../shared/specialized-high-schools";
 
 interface HsDirectoryData {
   dbn: string;
@@ -22,18 +23,6 @@ interface SatData {
   sat_math_avg_score?: string;
   sat_writing_avg_score?: string;
 }
-
-const SPECIALIZED_HS_DBNS = [
-  "10X445", // Bronx High School of Science
-  "02M475", // Stuyvesant High School
-  "13K430", // Brooklyn Technical High School
-  "28Q687", // Queens High School for the Sciences at York College
-  "31R605", // Staten Island Technical High School
-  "05M692", // High School for Math, Science and Engineering at City College
-  "02M416", // High School of American Studies at Lehman College
-  "03M485", // Fiorello H. LaGuardia High School of Music & Art and Performing Arts
-  "10X696", // High School for Language and Innovation
-];
 
 async function fetchHsDirectory(): Promise<HsDirectoryData[]> {
   console.log("Fetching high school directory data from NYC Open Data...");
@@ -182,7 +171,6 @@ async function importHighSchoolData() {
   });
   console.log("   Reset complete.");
 
-  const specializedSet = new Set(SPECIALIZED_HS_DBNS.map(d => d.toUpperCase()));
 
   console.log("\n4. Updating high school data...");
   let updated = 0;
@@ -210,7 +198,7 @@ async function importHighSchoolData() {
       satTotal = satReading + satMath;
     }
 
-    const isSpecialized = specializedSet.has(dbn);
+    const isSpecialized = isSpecializedHighSchool(dbn);
 
     await db.update(schools)
       .set({
@@ -236,7 +224,7 @@ async function importHighSchoolData() {
 
   console.log("\n5. Marking specialized high schools...");
   let specializedCount = 0;
-  for (const dbn of SPECIALIZED_HS_DBNS) {
+  for (const { dbn } of SPECIALIZED_SCHOOLS) {
     const result = await db.update(schools)
       .set({ is_specialized_hs: true })
       .where(eq(schools.dbn, dbn.toUpperCase()));

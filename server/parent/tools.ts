@@ -2,6 +2,7 @@ import {calculateAcademicScore,calculateOverallScore,getSchoolSlug,isHighSchool,
 import type {AgentPlan} from '../../shared/parent-agent';
 import type {AssistantEnvironment} from './service';
 import type {ResolvedAgentLocation} from './geography';
+import { isSpecializedHighSchool } from '../../shared/specialized-high-schools';
 
 export type AgentSchool=School&{agent_safety_index:number|null;agent_metric:number|null};
 export interface SchoolToolResult {tool:string;schools:AgentSchool[];scope:string;metric:string;limitations:string[]}
@@ -27,7 +28,7 @@ const programMatches=(school:School,programs:AgentPlan['programs'])=>programs.ev
   if(program==='dual_language')return !!school.has_dual_language;
   if(program==='spanish_dual_language')return !!school.has_dual_language&&languages(school).some(language=>/spanish/i.test(language));
   if(program==='mandarin_dual_language')return !!school.has_dual_language&&languages(school).some(language=>/mandarin|chinese/i.test(language));
-  if(program==='specialized')return !!school.is_specialized_hs;
+  if(program==='specialized')return isSpecializedHighSchool(school.dbn);
   return /screen/i.test(school.hs_admission_method||school.admission_method||'');
 });
 const metric=(school:School&{agent_safety_index:number|null},sort:AgentPlan['sort']):number|null=>{

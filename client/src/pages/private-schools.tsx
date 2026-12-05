@@ -13,7 +13,7 @@ import { Footer } from "@/components/Footer";
 import { SEOHead } from "@/components/SEOHead";
 import { StructuredData } from "@/components/StructuredData";
 import { AppHeader } from "@/components/AppHeader";
-import { PrivateDirectoryContent } from '@shared/PrivateDirectoryContent';
+import { PrivateDirectoryGuides, PrivateDirectoryIntro, PrivateTuitionComparison } from '@shared/PrivateDirectoryContent';
 import { PRIVATE_DIRECTORY_META, PRIVATE_BOROUGHS, PRIVATE_GRADES } from '@shared/discovery-pages';
 import { privateSchoolServesStage } from '@shared/parent-guide-data';
 import {
@@ -59,7 +59,7 @@ export default function PrivateSchools() {
     window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`);
   }, [boroughFilter, gradeLevelFilter]);
 
-  const { data: schools = [], isLoading } = useQuery<PrivateSchool[]>({
+  const { data: schools = [], isLoading, isError, refetch } = useQuery<PrivateSchool[]>({
     queryKey: ["/api/private-schools"],
   });
 
@@ -188,16 +188,18 @@ export default function PrivateSchools() {
             <Badge variant="secondary" className="bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300">
               Private Schools
             </Badge>
-            <Badge variant="outline">{schools.length} Schools</Badge>
+            {!isLoading && !isError && <Badge variant="outline">{schools.length} Schools</Badge>}
           </div>
           <h1 className="text-3xl font-bold mb-3">{PRIVATE_DIRECTORY_META.heading}</h1>
           <div className="space-y-3 text-muted-foreground">
-            <PrivateDirectoryContent borough={boroughFilter} grade={gradeLevelFilter}/>
+            <PrivateDirectoryIntro />
           </div>
         </div>
 
         {stats && (
-          <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-8">
+          <details className="mb-6 rounded-lg border px-4 py-3">
+          <summary className="cursor-pointer font-medium">Directory statistics</summary>
+          <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mt-4">
             <Card className="p-4">
               <div className="text-2xl font-bold text-primary">{stats.totalSchools}</div>
               <div className="text-xs text-muted-foreground">Total Schools</div>
@@ -218,7 +220,7 @@ export default function PrivateSchools() {
               <div className="text-2xl font-bold text-primary">{stats.byReligiousAffiliation?.['Catholic'] || 0}</div>
               <div className="text-xs text-muted-foreground">Catholic Schools</div>
             </Card>
-          </div>
+          </div></details>
         )}
 
         <Card className="mb-6 scroll-mt-6" id="school-results">
@@ -237,7 +239,7 @@ export default function PrivateSchools() {
               </div>
               
               <Select value={boroughFilter} onValueChange={handleBoroughChange}>
-                <SelectTrigger className="w-full md:w-40" data-testid="select-borough">
+                <SelectTrigger className="w-full md:w-40" aria-label="Borough" data-testid="select-borough">
                   <SelectValue placeholder="Borough" />
                 </SelectTrigger>
                 <SelectContent>
@@ -251,7 +253,7 @@ export default function PrivateSchools() {
               </Select>
               
               <Select value={religiousFilter} onValueChange={handleReligiousChange}>
-                <SelectTrigger className="w-full md:w-48" data-testid="select-religious">
+                <SelectTrigger className="w-full md:w-48" aria-label="Religious affiliation" data-testid="select-religious">
                   <SelectValue placeholder="Affiliation" />
                 </SelectTrigger>
                 <SelectContent>
@@ -264,7 +266,7 @@ export default function PrivateSchools() {
               </Select>
               
               <Select value={coedFilter} onValueChange={handleCoedChange}>
-                <SelectTrigger className="w-full md:w-40" data-testid="select-coed">
+                <SelectTrigger className="w-full md:w-40" aria-label="Coeducational, all boys or all girls" data-testid="select-coed">
                   <SelectValue placeholder="Gender" />
                 </SelectTrigger>
                 <SelectContent>
@@ -276,7 +278,7 @@ export default function PrivateSchools() {
               </Select>
               
               <Select value={gradeLevelFilter} onValueChange={handleGradeLevelChange}>
-                <SelectTrigger className="w-full md:w-40" data-testid="select-grade-level">
+                <SelectTrigger className="w-full md:w-40" aria-label="School stage" data-testid="select-grade-level">
                   <SelectValue placeholder="Grade Level" />
                 </SelectTrigger>
                 <SelectContent>
@@ -297,7 +299,11 @@ export default function PrivateSchools() {
           </CardContent>
         </Card>
 
-        {isLoading ? (
+        {!hasFilters && <div className="mb-8"><PrivateTuitionComparison /></div>}
+
+        {isError ? (
+          <div className="rounded-lg border p-5" role="status"><p>The school directory couldn’t load. You can still browse the guide links below.</p><Button type="button" variant="outline" className="mt-3" onClick={() => void refetch()}>Try again</Button></div>
+        ) : isLoading ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {Array.from({ length: 9 }).map((_, i) => (
               <Card key={i}>
@@ -405,6 +411,7 @@ export default function PrivateSchools() {
             )}
           </>
         )}
+        <div className="mt-10"><PrivateDirectoryGuides /></div>
       </main>
 
       <Footer />

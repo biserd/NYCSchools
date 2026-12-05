@@ -30,7 +30,8 @@ import { isEarlyChildhoodOnly } from "@shared/schema";
 
 import { storage } from "./storage";
 import { getParentGuide, PARENT_GUIDES, parentGuidePath } from '../shared/parent-guides';
-import { QUEENS_FINDER, SPECIALIZED_SLUG, type DiscoveryScope, type FinderSchool } from '../shared/high-school-discovery';
+import { isQueensFinderDistrict, isQueensFinderSchool, QUEENS_FINDER, QUEENS_FINDER_LINK, SPECIALIZED_SLUG, type DiscoveryScope, type FinderSchool } from '../shared/high-school-discovery';
+import { specializedAdmissionsSummary } from '../shared/specialized-high-schools';
 import { CityHighSchoolComparison, QueensHighSchoolFinder, SpecializedSchoolGuide } from '../shared/HighSchoolDiscoveryContent';
 import { loadHighSchoolDiscovery } from './highSchoolDiscovery';
 import { BenefitsContent, benefitsMeta } from '../shared/BenefitsContent';
@@ -303,7 +304,8 @@ async function renderSchool(slug: string, baseHtml: string): Promise<string | nu
   // metadata, FAQs, and structured data cannot disagree.
   const overall = calculateOverallScore(school);
 
-  const isHS = schoolIsHS(school);
+  const specializedAdmissions = specializedAdmissionsSummary(school.dbn);
+  const isHS = !!specializedAdmissions || schoolIsHS(school);
   const lowAssessmentConfidence = !isHS && getAssessmentConfidence(school) === "low";
   const ratingSentence = isEarlyChildhoodOnly(school) ? "K–12 academic ratings are not applicable to this early-childhood provider." : overall < 0
     ? (lowAssessmentConfidence
@@ -313,7 +315,6 @@ async function renderSchool(slug: string, baseHtml: string): Promise<string | nu
   const gradRate = school.graduation_rate_4yr;
   const crRate = school.college_readiness_rate;
   const apCount = school.ap_course_count;
-  const isSpecialized = school.is_specialized_hs;
 
   const { title, description } = getSchoolSeoMeta(school);
   const canonical = `${SITE_ORIGIN}/school/${getSchoolSlug(school)}`;
@@ -423,13 +424,13 @@ async function renderSchool(slug: string, baseHtml: string): Promise<string | nu
     }
 
     // Specialized HS admission question
-    if (isSpecialized) {
+    if (specializedAdmissions) {
       faqItems.push({
         "@type": "Question",
         name: `How do you get into ${school.name}?`,
         acceptedAnswer: {
           "@type": "Answer",
-          text: `${school.name} is one of NYC's specialized high schools. Admission is based solely on the Specialized High Schools Admissions Test (SHSAT). Students must list the school as a choice during the high school application process. Cutoff scores vary each year based on test difficulty and applicant pool.`,
+          text: specializedAdmissions,
         },
       });
     } else if (school.hs_admission_method) {
@@ -561,9 +562,11 @@ async function renderSchool(slug: string, baseHtml: string): Promise<string | nu
       return `<li><a href="${SITE_ORIGIN}/school/${sSlug}">${escapeHtml(s.name)} (${escapeHtml(s.dbn)}) — ${escapeHtml(sBorough)}</a></li>`;
     })
     .join("");
-  const guideLinks = getSeoLandingsForSchool(school)
-    .map((guide) => `<li><a href="${escapeAttr(getSeoLandingPath(guide))}">${escapeHtml(guide.name)} school guide</a></li>`)
-    .join("");
+  const relatedGuides = getSeoLandingsForSchool(school).map(guide => ({
+    href: getSeoLandingPath(guide), label: `${guide.name} school guide`,
+  }));
+  if (isQueensFinderSchool(school)) relatedGuides.push(QUEENS_FINDER_LINK);
+  const guideLinks = relatedGuides.map(guide => `<li><a href="${escapeAttr(guide.href)}">${escapeHtml(guide.label)}</a></li>`).join("");
 
   const noscriptHtml = `
       <article>
@@ -1210,7 +1213,8 @@ async function renderSeoLanding(kind: string, slug: string, baseHtml: string): P
   const kinderLearnerLink = kind === 'program' && (slug === 'prek' || slug === '3k') ? renderToStaticMarkup(React.createElement(KinderLearnerResourceLink)) : '';
   const serverHtml = `<main data-server-rendered="true"><p>NYC school guide</p><h1>${escapeHtml(landing.title)}</h1><p>${escapeHtml(landing.intro)}</p><p>${schools.length} matching schools. Ratings use NYSED and NYC Public Schools data. Programs, zones, and admissions rules should be verified with NYC Public Schools.</p>${kinderLearnerLink}<ol>${schools.slice(0, 30).map((school) => `<li><a href="/school/${escapeAttr(getSchoolSlug(school))}">${escapeHtml(schoolDisplayName(school))}</a> — District ${school.district}${calculateOverallScore(school) >= 0 ? ` — Score ${calculateOverallScore(school)}/100` : ""}</li>`).join("")}</ol><h2>Related school guides</h2><ul>${relatedGuides.map((guide) => `<li><a href="${escapeAttr(getSeoLandingPath(guide))}">${escapeHtml(guide.name)}</a></li>`).join("")}</ul><p><a href="/methodology">Rating methodology and data sources</a> · <a href="/explore-schools">All school guides</a></p></main>`;
   const classroomHtml = kind === 'district' && slug === '2' ? await classroomPilotHtml('district') : '';
-  const enrichedHtml = serverHtml.replace('<ol>', `${renderToStaticMarkup(React.createElement(LandingDecisionContent, { landing, schools }))}${classroomHtml}<ol>`);
+  const finderLink = kind === 'district' && isQueensFinderDistrict(landing.district) ? `<p><a href="${QUEENS_FINDER_LINK.href}">${QUEENS_FINDER_LINK.label}</a></p>` : '';
+  const enrichedHtml = serverHtml.replace('<ol>', `${finderLink}${renderToStaticMarkup(React.createElement(LandingDecisionContent, { landing, schools }))}${classroomHtml}<ol>`);
   return applyMeta(baseHtml, { title: landing.title, description: landing.description, canonical, jsonLd, bootHeading: landing.title, serverHtml: enrichedHtml });
 }
 

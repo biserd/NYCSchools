@@ -1,4 +1,5 @@
 import type { SchoolWithOverallScore } from './schema';
+import { isSpecializedHighSchool, specializedAdmissionsSummary } from './specialized-high-schools';
 
 export interface FAQItem {
   question: string;
@@ -263,9 +264,8 @@ function generateHsGraduationAnswer(school: SchoolWithOverallScore): string {
 }
 
 function generateHsAdmissionsAnswer(school: SchoolWithOverallScore): string {
-  if (school.is_specialized_hs) {
-    return `${school.name} is one of NYC's nine specialized high schools. Admission is based solely on the Specialized High Schools Admissions Test (SHSAT). Students must list the school as a choice during the NYC high school application process. Cutoff scores vary each year based on test difficulty and the applicant pool. The Discovery Program reserves additional seats for economically disadvantaged students who score just below the cutoff.`;
-  }
+  const specialized = specializedAdmissionsSummary(school.dbn);
+  if (specialized) return specialized;
   if (school.hs_admission_method) {
     const method = school.hs_admission_method;
     return `${school.name} uses a **${method}** admissions process. Students apply through the NYC high school application system each fall. ${method.toLowerCase().includes('screen') ? 'Screened schools evaluate applicants based on academics, attendance, and/or other criteria.' : ''}`;
@@ -306,7 +306,7 @@ export function generateSchoolFAQ(school: SchoolWithOverallScore): SchoolFAQ {
     },
   ];
 
-  if (isHighSchool(school)) {
+  if (isSpecializedHighSchool(school.dbn) || isHighSchool(school)) {
     faqs.push({
       question: `What is the graduation rate at ${school.name}?`,
       answer: generateHsGraduationAnswer(school),

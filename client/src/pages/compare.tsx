@@ -1,4 +1,5 @@
 import { schoolDisplayName } from "@shared/early-childhood";
+import { isSpecializedHighSchool } from "@shared/specialized-high-schools";
 import { schoolBorough } from "@shared/early-childhood";
 import { useComparison } from "@/contexts/ComparisonContext";
 import { Button } from "@/components/ui/button";
@@ -1792,7 +1793,7 @@ export default function ComparePage() {
                         <TableCell className="font-medium">Specialized HS</TableCell>
                         {schoolsWithScores.map((school) => (
                           <TableCell key={school.dbn} className="text-center" data-testid={`cell-specialized-${school.dbn}`}>
-                            <BooleanCell value={school.is_specialized_hs} />
+                            <BooleanCell value={isSpecializedHighSchool(school.dbn)} />
                           </TableCell>
                         ))}
                       </TableRow>

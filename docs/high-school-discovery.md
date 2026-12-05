@@ -19,3 +19,12 @@ Previously, the Queens borough and citywide high-school guides offered different
 - Graduation requires valid published values from the existing NYCPS InfoHub release. Comparisons require the same cohort year, label and source. Suppressed or conflicting figures and zero-size cohorts are not shown; a reported zero is preserved. The Class of 2025 sample values were checked against the live public graduation endpoints.
 - Check the new page server HTML, browser filters and side-by-side link, the three existing canonicals, the guide sitemap entry and the pre-existing map title before release. A finder regression test uses an isolated SQLite fixture and can optionally drive the built client at 390px and 1440px with `--browser`.
 - Before release, capture the previous 28 complete days in Search Console by exact query and intended page. After recrawl, compare the first 28 complete days. For the new finder, check distinct impressions for each directory query and assess school-profile visits and Compare usage only when existing reporting supports them. Keep the map title experiment untouched.
+## December 5 follow-up
+
+The NYCPS roster now drives the specialized guide, public school metadata, badges, admissions explanations and program matching. Brooklyn Latin is included and Eleanor Roosevelt is excluded even if an older database flag says otherwise. LaGuardia is labeled as an audition pathway. The importer uses the same roster so a future import will not restore the old list. No change to scoring inputs, formula or data writes.
+
+Both initial HTML and client pages link back to the Queens Finder from directory-eligible Queens high-school profiles and district guides 24–30, without implying district admissions restrictions.
+
+Previously a first-time private-directory visitor needed to open a separate guide or profile to see dated tuition context. The directory now shows three same-grade, historical tuition examples with source and profile links on one page; opening a profile is one click. Returning visitors still have the same search controls, and results are not interrupted by the examples once a filter is active. A failed request offers a retry. No new tracking or checkout changes; real-user time to result is unmeasured.
+
+Run `npm run test:seo-profile-followup` and optionally use `-- --browser` after building with a Playwright installation to check both server HTML and the interactive layout. The map title test remains unchanged.

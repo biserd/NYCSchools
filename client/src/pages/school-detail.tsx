@@ -27,6 +27,8 @@ import { SchoolPremiumGate,SchoolUpgradeButton } from "@shared/SchoolPremiumGate
 import { SEOHead } from "@/components/SEOHead";
 import { getSchoolSeoMeta } from "@shared/school-seo";
 import { getSeoLandingPath, getSeoLandingsForSchool } from "@shared/seo-landings";
+import { isQueensFinderSchool, QUEENS_FINDER_LINK } from "@shared/high-school-discovery";
+import { specializedAdmissionsSummary, SPECIALIZED_SOURCE } from "@shared/specialized-high-schools";
 import { StructuredData } from "@/components/StructuredData";
 import { AppHeader } from "@/components/AppHeader";
 import { FavoriteButton } from "@/components/FavoriteButton";
@@ -199,7 +201,8 @@ export default function SchoolDetail() {
     setAssessmentEra(latestHistoricalYear && latestHistoricalYear < 2023 ? 'earlier' : 'current');
   }, [dbn, latestHistoricalYear]);
 
-  const isHS = school ? isHighSchool(school) : false;
+  const specializedAdmissions = school ? specializedAdmissionsSummary(school.dbn) : undefined;
+  const isHS = school ? !!specializedAdmissions || isHighSchool(school) : false;
   const { data:classroomPanel } = useSchoolClassroomData(dbn, Boolean(school && !isEarlyChildhoodOnly(school) && !authLoading), user?.id);
   useEffect(() => {
     const id = window.location.hash.slice(1);
@@ -257,7 +260,12 @@ export default function SchoolDetail() {
       .slice(0, 3);
   }, [allSchools, school?.district, dbn]);
 
-  const relatedLandingGuides = useMemo(() => school ? getSeoLandingsForSchool(school) : [], [school]);
+  const relatedLandingGuides = useMemo(() => {
+    if (!school) return [];
+    const guides = getSeoLandingsForSchool(school).map(guide => ({ href: getSeoLandingPath(guide), label: guide.name }));
+    if (isQueensFinderSchool(school)) guides.unshift(QUEENS_FINDER_LINK);
+    return guides;
+  }, [school]);
 
   if (isLoading) {
     return (
@@ -407,7 +415,7 @@ export default function SchoolDetail() {
                     {schoolWithScore.gt_program_type === 'citywide' ? 'Citywide G&T' : 'District G&T'}
                   </Badge>
                 )}
-                {schoolWithScore.is_specialized_hs && (
+                {specializedAdmissions && (
                   <Badge 
                     variant="outline" 
                     className="text-xs bg-indigo-100 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 border-indigo-300 dark:border-indigo-700" 
@@ -495,16 +503,8 @@ export default function SchoolDetail() {
                     2-K programs are run by community-based providers and family childcare organizations;
                     contact the provider directly for enrollment details and seat availability.
                   </p>
-                ) : isHS && schoolWithScore.is_specialized_hs ? (
-                  <p>
-                    {schoolDisplayName(schoolWithScore)} is one of NYC&apos;s nine specialized high schools,
-                    consistently ranked among the top public high schools in the United States.
-                    Admission requires passing the Specialized High Schools Admissions Test (SHSAT) —
-                    cutoff scores vary each year based on test difficulty and the applicant pool.
-                    {schoolWithScore.graduation_rate_4yr != null && ` With a ${schoolWithScore.graduation_rate_4yr}% graduation rate`}
-                    {schoolWithScore.ap_course_count != null && schoolWithScore.ap_course_count > 0 && ` and ${schoolWithScore.ap_course_count} AP courses`}
-                    {(schoolWithScore.graduation_rate_4yr != null || (schoolWithScore.ap_course_count != null && schoolWithScore.ap_course_count > 0)) && `, it is one of the most academically rigorous public schools in New York City.`}
-                  </p>
+                ) : specializedAdmissions ? (
+                  <p>{specializedAdmissions} <Link href="/program/specialized-high-schools" className="text-primary underline">Compare the nine specialized high schools</Link>.</p>
                 ) : isHS ? (
                   <p>
                     {schoolDisplayName(schoolWithScore)} is a public high school in {boroughLabel}, District {schoolWithScore.district}, serving grades {gradeBand}
@@ -1384,16 +1384,13 @@ export default function SchoolDetail() {
           {isHS && (
             <>
               {/* Specialized HS Note */}
-              {schoolWithScore.is_specialized_hs && (
+              {specializedAdmissions && (
                 <div className="bg-indigo-50 dark:bg-indigo-900/20 rounded-lg p-4 border border-indigo-200 dark:border-indigo-800" data-testid="specialized-hs-note">
                   <div className="flex items-start gap-3">
                     <Star className="w-5 h-5 text-indigo-600 dark:text-indigo-400 shrink-0 mt-0.5" />
                     <div>
                       <p className="font-medium text-indigo-800 dark:text-indigo-200">Specialized High School</p>
-                      <p className="text-sm text-indigo-700 dark:text-indigo-300 mt-1">
-                        This is one of New York City's nine specialized high schools. Admission requires passing the 
-                        Specialized High Schools Admissions Test (SHSAT) or meeting audition requirements.
-                      </p>
+                      <p className="text-sm text-indigo-700 dark:text-indigo-300 mt-1"><a href={SPECIALIZED_SOURCE} target="_blank" rel="nofollow noopener noreferrer" className="underline">Read the official NYCPS admissions rules</a></p>
                     </div>
                   </div>
                 </div>
@@ -2671,8 +2668,8 @@ export default function SchoolDetail() {
                 <p className="text-sm text-muted-foreground mb-4">Continue exploring this school’s district, nearby area, and reported programs.</p>
                 <div className="flex flex-wrap gap-2">
                   {relatedLandingGuides.map((guide) => (
-                    <Button asChild variant="outline" size="sm" key={`${guide.kind}-${guide.slug}`}>
-                      <Link href={getSeoLandingPath(guide)}>{guide.name}</Link>
+                    <Button asChild variant="outline" size="sm" key={guide.href}>
+                      <Link href={guide.href}>{guide.label}</Link>
                     </Button>
                   ))}
                 </div>

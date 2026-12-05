@@ -1,5 +1,6 @@
 import type { School } from "./schema";
 import { languageEvidenceFor } from './language-evidence';
+import { isSpecializedHighSchool } from './specialized-high-schools';
 
 export type SeoLandingKind = "district" | "neighborhood" | "program";
 export type SeoLandingRef = `${SeoLandingKind}:${string}`;
@@ -153,7 +154,7 @@ export function matchesSeoLanding(school: School, landing: SeoLanding): boolean 
     case "mandarin": return languageEvidenceFor(school.dbn,'Mandarin').length > 0 || (school.has_dual_language === true && (school.dual_language_languages ?? []).some((language) => /\bmandarin\b/i.test(language)));
     case "prek": return school.has_prek === true;
     case "3k": return school.has_3k === true;
-    case "specialized": return school.is_specialized_hs === true;
+    case "specialized": return isSpecializedHighSchool(school.dbn);
     case "screened": return /\bscreened\b/i.test(school.hs_admission_method ?? school.admission_method ?? "") && !/\bunscreened\b/i.test(school.hs_admission_method ?? school.admission_method ?? "");
     default: return false;
   }

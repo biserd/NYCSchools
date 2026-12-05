@@ -14,7 +14,7 @@ import { ClassroomPilotPreview } from "@/components/ClassroomPilotPreview";
 import { DistrictClassSizes } from "@/components/CityClassSizes";
 import { getRelatedSeoLandings, getSeoLanding, getSeoLandingPath, matchesSeoLanding, type SeoLandingKind } from "@shared/seo-landings";
 import { SpecializedSchoolGuide } from "@shared/HighSchoolDiscoveryContent";
-import { SPECIALIZED_SLUG } from "@shared/high-school-discovery";
+import { isQueensFinderDistrict, QUEENS_FINDER_LINK, SPECIALIZED_SLUG } from "@shared/high-school-discovery";
 import { useHighSchoolDiscovery } from "@/hooks/use-high-school-discovery";
 
 export default function SeoLandingPage({ kind }: { kind: SeoLandingKind }) {
@@ -46,6 +46,7 @@ export default function SeoLandingPage({ kind }: { kind: SeoLandingKind }) {
           <strong>How to use this guide:</strong> The complete directory below is alphabetical, not a cross-age ranking. Compare schools within the same stage and dated measures. Data comes from NYSED and NYC Public Schools; verify programs, admission rules and zones with official sources. <Link className="text-primary underline" href="/methodology">Read the methodology</Link>.
         </section>
         {kind === 'program' && (slug === 'prek' || slug === '3k') && <KinderLearnerResourceLink/>}
+        {kind === 'district' && isQueensFinderDistrict(landing.district) && <p className="mb-6"><Link className="text-primary underline font-medium" href={QUEENS_FINDER_LINK.href}>{QUEENS_FINDER_LINK.label}</Link></p>}
         <LandingDecisionContent landing={landing} schools={matches} ready={!isLoading && !isError} />
         {kind === 'district' && slug === '2' && <ClassroomPilotPreview view="district" />}
         {kind === 'district' && <DistrictClassSizes district={slug} />}

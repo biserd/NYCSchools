@@ -6,7 +6,7 @@ export const MAP_META = {
 };
 export const PRIVATE_DIRECTORY_META = {
   title: 'NYC Private Schools: Browse by Borough & Grade',
-  description: 'Find NYC private schools by borough and grade. Compare recorded enrollment, affiliations and source years, then verify current tuition and admissions with each school.',
+  description: 'Find NYC private schools by borough and grade. Compare dated tuition, fees and financial aid examples, then open school profiles for grades and enrollment.',
   heading: 'NYC Private Schools by Borough and Grade',
 };
 export const PRIVATE_BOROUGHS = ['Manhattan', 'Brooklyn', 'Queens', 'Bronx', 'Staten Island'] as const;

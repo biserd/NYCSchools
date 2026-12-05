@@ -1,4 +1,5 @@
 import { schoolDisplayName } from "@shared/early-childhood";
+import { isSpecializedHighSchool } from "@shared/specialized-high-schools";
 import { isEarlyChildhoodOnly } from "@shared/school-utils";
 import { schoolBorough } from "@shared/early-childhood";
 import { useState, memo } from "react";
@@ -218,7 +219,7 @@ export const SchoolCard = memo(function SchoolCard({ school, trend }: SchoolCard
                   {school.gt_program_type === 'citywide' ? 'Citywide G&T' : 'G&T'}
                 </Badge>
               )}
-              {school.is_specialized_hs && (
+              {isSpecializedHighSchool(school.dbn) && (
                 <Badge 
                   variant="outline" 
                   className="text-xs bg-indigo-100 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 border-indigo-300 dark:border-indigo-700" 
