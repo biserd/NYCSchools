@@ -4,6 +4,7 @@ import { getSchoolUrl } from "../shared/schema";
 import { users, favorites, schools, reviews, userProfiles, aiChatSessions, aiChatMessages, schoolHistoricalScores, hsGraduation, hsRegents, nyceecCenters, nyceecReviews, nyceecAiInsights, trackedSchools, passwordResetTokens, admissionsMetrics, magicLinkTokens, processedWebhookEvents, privateSchools, privateSchoolHistory, apiKeys, apiKeyRateState, apiRequestLog, apiAbuseAlerts, type User, type UpsertUser, type InsertUser, type Favorite, type InsertFavorite, type School, type Review, type InsertReview, type ReviewWithUser, type UserProfile, type InsertUserProfile, type AiChatSession, type InsertAiChatSession, type AiChatMessage, type InsertAiChatMessage, type AiChatSessionWithMessages, type HistoricalScore, type SchoolTrend, calculateTrend, type NyceecCenter, type InsertNyceecCenter, type NyceecReview, type InsertNyceecReview, type NyceecReviewWithUser, type NyceecAiInsight, type InsertNyceecAiInsight, type TrackedSchool, type InsertTrackedSchool, type AdmissionsMetrics, type MagicLinkToken, type ProcessedWebhookEvent, type PrivateSchool, type InsertPrivateSchool, type PrivateSchoolHistory, type InsertPrivateSchoolHistory, type HsGraduation, type InsertHsGraduation, type HsRegents, type InsertHsRegents, schoolAttendance, type SchoolAttendance, schoolDiscipline, type SchoolDiscipline, hsAdmissionsProgram, type HsAdmissionsProgram, type ApiKey, type InsertApiKey, type ApiKeyRateState, type InsertApiRequestLog, type InsertApiAbuseAlert, type TwokCenter } from "@shared/schema";
 import { eq, and, sql, desc, asc, like, or, gte, isNotNull, inArray, lt } from "drizzle-orm";
 import { d1Chunks } from './d1-batches';
+import { isClosedPrivateSchool, matchingVerifiedPrivateSchoolIds, withPrivateSchoolDirectoryUpdate, type PrivateSchoolDirectoryRecord } from '../shared/private-school-directory-updates';
 import { schoolProfileMetadata } from '@shared/schema';
 import { calculateAcademicScore,isHighSchool,isEarlyChildhoodOnly } from '../shared/school-utils';
 import { buildDistrictAverages, buildAllDistrictAverages, type DistrictAverages } from '../shared/district-averages';
@@ -126,8 +127,8 @@ export interface IStorage {
   createGuestUser(email: string, stripeCustomerId: string, firstName?: string, lastName?: string): Promise<User>;
   
   // Private School operations
-  getPrivateSchools(filters?: PrivateSchoolFilters): Promise<PrivateSchool[]>;
-  getPrivateSchool(ncesId: string): Promise<PrivateSchool | undefined>;
+  getPrivateSchools(filters?: PrivateSchoolFilters, options?: { includeArchived?: boolean }): Promise<PrivateSchoolDirectoryRecord[]>;
+  getPrivateSchool(ncesId: string): Promise<PrivateSchoolDirectoryRecord | undefined>;
   upsertPrivateSchool(school: InsertPrivateSchool): Promise<PrivateSchool>;
   upsertPrivateSchools(schools: InsertPrivateSchool[]): Promise<void>;
   getPrivateSchoolHistory(ncesId: string): Promise<PrivateSchoolHistory[]>;
@@ -1253,7 +1254,7 @@ export class DbStorage implements IStorage {
   }
   
   // Private School operations
-  async getPrivateSchools(filters?: PrivateSchoolFilters): Promise<PrivateSchool[]> {
+  async getPrivateSchools(filters?: PrivateSchoolFilters, options?: { includeArchived?: boolean }): Promise<PrivateSchoolDirectoryRecord[]> {
     let query = db.select().from(privateSchools);
     
     if (filters) {
@@ -1279,10 +1280,12 @@ export class DbStorage implements IStorage {
         conditions.push(eq(privateSchools.hasFinancialAid, true));
       }
       if (filters.search) {
+        const verifiedIds = matchingVerifiedPrivateSchoolIds(filters.search);
         conditions.push(
           or(
             sql`instr(lower(${privateSchools.name}), lower(${filters.search})) > 0`,
-            sql`instr(lower(${privateSchools.address}), lower(${filters.search})) > 0`
+            sql`instr(lower(${privateSchools.address}), lower(${filters.search})) > 0`,
+            verifiedIds.length ? inArray(privateSchools.ncesId, verifiedIds) : undefined,
           )
         );
       }
@@ -1292,16 +1295,17 @@ export class DbStorage implements IStorage {
       }
     }
     
-    return query.orderBy(asc(privateSchools.name));
+    const rows = await query.orderBy(asc(privateSchools.name));
+    return rows.filter(school => options?.includeArchived || !isClosedPrivateSchool(school.ncesId)).map(withPrivateSchoolDirectoryUpdate);
   }
   
-  async getPrivateSchool(ncesId: string): Promise<PrivateSchool | undefined> {
+  async getPrivateSchool(ncesId: string): Promise<PrivateSchoolDirectoryRecord | undefined> {
     const [school] = await db
       .select()
       .from(privateSchools)
       .where(eq(privateSchools.ncesId, ncesId))
       .limit(1);
-    return school;
+    return school ? withPrivateSchoolDirectoryUpdate(school) : undefined;
   }
   
   async upsertPrivateSchool(school: InsertPrivateSchool): Promise<PrivateSchool> {

@@ -45,7 +45,7 @@ export async function sitemapByName(name: string): Promise<string | null> {
   ]);
   if (name === "blog") return urlset(blogPosts.map((post) => ({ path: `/blog/${post.slug}`, lastmod: post.updatedAt || post.publishedAt, changefreq: "monthly", priority: "0.8" })));
   if (name === "public-schools") return urlset((await storage.getSchools()).map((school) => ({ path: `/school/${getSchoolSlug(school)}`, lastmod: school.last_updated, changefreq: "monthly", priority: "0.9" })));
-  if (name === "private-schools") return urlset((await storage.getPrivateSchools()).map((school) => ({ path: `/private-school/${getPrivateSchoolSlug(school)}`, lastmod: school.updatedAt, changefreq: "monthly", priority: "0.7" })));
+  if (name === "private-schools") return urlset((await storage.getPrivateSchools(undefined, { includeArchived: true })).map((school) => ({ path: `/private-school/${getPrivateSchoolSlug(school)}`, lastmod: school.updatedAt, changefreq: "monthly", priority: "0.7" })));
   if (name === "early-childhood") return urlset((await storage.getNyceecCenters()).map((center) => ({ path: `/early-childhood/${getNyceecSlug(center)}`, lastmod: center.lastUpdated, changefreq: "monthly", priority: "0.7" })));
   return null;
 }

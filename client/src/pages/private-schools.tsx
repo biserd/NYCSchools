@@ -16,6 +16,7 @@ import { AppHeader } from "@/components/AppHeader";
 import { PrivateDirectoryGuides, PrivateDirectoryIntro, PrivateTuitionComparison } from '@shared/PrivateDirectoryContent';
 import { PRIVATE_DIRECTORY_META, PRIVATE_BOROUGHS, PRIVATE_GRADES } from '@shared/discovery-pages';
 import { privateSchoolServesStage } from '@shared/parent-guide-data';
+import { privateSchoolNameMatches, verifiedPrivateAdmissions } from '@shared/private-school-directory-updates';
 import {
   Search,
   MapPin,
@@ -69,7 +70,7 @@ export default function PrivateSchools() {
 
   const filteredSchools = useMemo(() => {
     return schools.filter((school) => {
-      if (searchQuery && !school.name.toLowerCase().includes(searchQuery.toLowerCase())) {
+      if (searchQuery && !privateSchoolNameMatches(school, searchQuery)) {
         return false;
       }
       if (boroughFilter !== "all" && school.borough !== boroughFilter) {
@@ -333,7 +334,7 @@ export default function PrivateSchools() {
                   <Card className="hover-elevate cursor-pointer h-full" data-testid={`card-school-${school.ncesId}`}>
                     <CardContent className="p-4">
                       <div className="flex items-start justify-between gap-2 mb-2">
-                        <h3 className="font-semibold text-sm line-clamp-2">{school.name}</h3>
+                        <h3 className="font-semibold text-sm line-clamp-2">{verifiedPrivateAdmissions(school.ncesId)?.displayName ?? school.name}</h3>
                         <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0" />
                       </div>
                       
@@ -360,10 +361,10 @@ export default function PrivateSchools() {
                             {school.coedStatus === 'male' ? "Boys" : "Girls"}
                           </Badge>
                         )}
-                        {school.gradesOffered && (
+                        {(verifiedPrivateAdmissions(school.ncesId) || school.gradesOffered) && (
                           <Badge variant="secondary" className="text-xs">
                             <GraduationCap className="w-2.5 h-2.5 mr-1" />
-                            {getGradeRangeDisplay(school)}
+                            {verifiedPrivateAdmissions(school.ncesId)?.gradeSpan.label ?? getGradeRangeDisplay(school)}
                           </Badge>
                         )}
                       </div>

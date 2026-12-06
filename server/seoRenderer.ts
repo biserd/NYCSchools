@@ -65,6 +65,8 @@ import { SurveyResultsContent } from '../shared/SurveyResultsContent';
 import { getSchoolSurveys } from './schoolSurveys';
 import { MapDiscoveryContent } from '../shared/MapDiscoveryContent';
 import { ChatGPTPluginContent } from '../shared/ChatGPTPluginContent';
+import { PrivateSchoolDirectoryNotice } from '../shared/PrivateSchoolDirectoryNotice';
+import { closureDateLabel, getPrivateSchoolDirectoryUpdate, ncesSnapshotLabel, verifiedPrivateAdmissions } from '../shared/private-school-directory-updates';
 import { CHATGPT_PLUGIN, chatgptPluginSchemas } from '../shared/chatgpt-plugin';
 
 async function surveyServerHtml(key: string, kind: 'school' | 'center' = 'school'): Promise<string> {
@@ -645,23 +647,28 @@ async function renderPrivateSchool(slug: string, baseHtml: string): Promise<stri
   const school = await storage.getPrivateSchool(ncesId);
   if (!school) return null;
 
-  const borough = (school as any).borough ?? "New York";
-  const title = `${school.name} — ${borough} Private School | NYC School Ratings`;
-  const description =
-    `${school.name} is a private school in ${borough}, NY` +
-    ((school as any).gradeRange ? ` serving grades ${(school as any).gradeRange}` : "") +
-    ((school as any).enrollment != null ? ` with ${(school as any).enrollment} students` : "") +
-    `. View tuition, religious affiliation, programs, and admissions information.`;
+  const borough = school.borough ?? "New York";
+  const update = getPrivateSchoolDirectoryUpdate(school.ncesId);
+  const archive = update?.status === 'permanently_closed' ? update : undefined;
+  const current = verifiedPrivateAdmissions(school.ncesId);
+  const displayName = current?.displayName ?? schoolDisplayName(school);
+  const title = archive ? `${displayName} (Permanently Closed) | NYC School Ratings` : `${current?.displayName ?? school.name} — ${borough} Private School | NYC School Ratings`;
+  const description = archive
+    ? `Cathedral High School closed permanently on ${closureDateLabel(archive.effectiveDate)}. Historical NCES profile and official transcript instructions.`
+    : current ? `${displayName} at ${current.campus} lists ${current.programs.join(' and ')} for ${current.entryCycle}. See the school’s admissions information.`
+      : `${school.name} is a private school in ${borough}, NY` +
+        (school.enrollment != null ? ` with ${school.enrollment} students` : "") +
+        `. View tuition, religious affiliation, programs, and admissions information.`;
   const canonical = `${SITE_ORIGIN}/private-school/${getPrivateSchoolSlug(school)}`;
 
   const schoolSchema = {
     "@context": "https://schema.org",
     "@type": "School",
-    name: school.name,
+    name: current?.displayName ?? school.name,
     url: canonical,
     address: {
       "@type": "PostalAddress",
-      streetAddress: (school as any).address ?? undefined,
+      streetAddress: current?.campus.split(',')[0] ?? school.address ?? undefined,
       addressLocality: borough,
       addressRegion: "NY",
       addressCountry: "US",
@@ -681,8 +688,10 @@ async function renderPrivateSchool(slug: string, baseHtml: string): Promise<stri
 
   const noscriptHtml = `
       <article>
-        <h1>${escapeHtml(schoolDisplayName(school))}</h1>
-        <p>${escapeHtml(description)}</p>
+        <h1>${escapeHtml(displayName)}</h1>
+        ${update ? renderToStaticMarkup(React.createElement(PrivateSchoolDirectoryNotice, { school })) : `<p>${escapeHtml(description)}</p>`}
+        ${current ? `<p>Current grade span: ${escapeHtml(current.gradeSpan.label)}.</p>` : ''}
+        ${archive ? `<p>Historical NCES record: ${escapeHtml(ncesSnapshotLabel(school))}${school.enrollment == null ? '' : ` · ${school.enrollment.toLocaleString('en-US')} students reported`}. ${school.address ? `Recorded address in this snapshot: ${escapeHtml(school.address)}.` : ''}</p>` : ''}
         <p><a href="${SITE_ORIGIN}/private-schools">Browse all NYC private schools</a></p>
       </article>`;
 
@@ -690,8 +699,8 @@ async function renderPrivateSchool(slug: string, baseHtml: string): Promise<stri
     title,
     description,
     canonical,
-    jsonLd: [schoolSchema, breadcrumb],
-    bootHeading: schoolDisplayName(school),
+    jsonLd: archive ? [breadcrumb] : [schoolSchema, breadcrumb],
+    bootHeading: displayName,
     serverHtml: noscriptHtml,
   });
 }

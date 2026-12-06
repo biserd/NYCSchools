@@ -1,6 +1,7 @@
 import type { School, PrivateSchool, HsGraduation } from './schema';
 import { getSchoolSlug, getPrivateSchoolSlug } from './school-utils';
 import type { ParentGuide } from './parent-guides';
+import { isClosedPrivateSchool, verifiedPrivateAdmissions } from './private-school-directory-updates';
 
 export type GuideRow = { id: string; name: string; href: string; cells: string[]; tags?: string[]; website?: string; evidenceUrl?: string };
 export type GuideData = { summary: string[]; headers: string[]; rows: GuideRow[]; note: string; bars: Array<{ label: string; count: number }>; filters?: Array<{label:string;value:string}>; surveys?: Record<string, import('./surveys').SurveyResult[]>; districtPicks?: import('./shortlist-data').DistrictPick[] };
@@ -13,7 +14,10 @@ export function includesKindergarten(grade: string | null | undefined): boolean 
   const value = (grade ?? '').toUpperCase().replace(/[–—]/g, '-').replace(/\s/g, '');
   return /(^|[,/])K($|[-,/])/.test(value) || /^(PK|PRE-K|2K|3K)-([1-9]|1[0-2])$/.test(value);
 }
-export function hasPrivateElementary(s: Pick<PrivateSchool, 'lowestGrade' | 'highestGrade' | 'gradesOffered'>): boolean {
+type PrivateStageRecord = Pick<PrivateSchool, 'lowestGrade' | 'highestGrade' | 'gradesOffered'> & Partial<Pick<PrivateSchool, 'ncesId'>>;
+export function hasPrivateElementary(s: PrivateStageRecord): boolean {
+  if (isClosedPrivateSchool(s.ncesId)) return false;
+  if (verifiedPrivateAdmissions(s.ncesId)?.programs.includes('Kindergarten')) return true;
   const toGrade = (v: string | null) => v === 'PK' ? -1 : v === 'K' || v === 'KG' ? 0 : v && /^\d+$/.test(v) ? Number(v) : null;
   const low = toGrade(s.lowestGrade?.toUpperCase() ?? null);
   const high = toGrade(s.highestGrade?.toUpperCase() ?? null);
@@ -23,11 +27,13 @@ export function hasPrivateElementary(s: Pick<PrivateSchool, 'lowestGrade' | 'hig
   const match = range.match(/^(PK|[0-9]+)-([0-9]+)$/);
   return !!match && (match[1] === 'PK' || Number(match[1]) <= 5) && Number(match[2]) >= 1 && Number(match[2]) >= (match[1] === 'PK' ? 0 : Number(match[1]));
 }
-export function privateSchoolServesStage(s: Pick<PrivateSchool, 'lowestGrade' | 'highestGrade' | 'gradesOffered'>, stage: string): boolean {
+export function privateSchoolServesStage(s: PrivateStageRecord, stage: string): boolean {
+  if (isClosedPrivateSchool(s.ncesId)) return false;
   if (stage === 'all') return true;
   if (stage === 'elementary') return hasPrivateElementary(s);
   const parse = (v: string | null) => v === 'PK' ? -1 : v === 'KG' || v === 'K' ? 0 : v && /^\d+$/.test(v) ? Number(v) : null;
-  const low = parse(s.lowestGrade?.toUpperCase() ?? null), high = parse(s.highestGrade?.toUpperCase() ?? null);
+  const verified = verifiedPrivateAdmissions(s.ncesId)?.gradeSpan;
+  const low = parse((verified?.lowestGrade ?? s.lowestGrade)?.toUpperCase() ?? null), high = parse((verified?.highestGrade ?? s.highestGrade)?.toUpperCase() ?? null);
   if (low === null || high === null || low > high) return false;
   return stage === 'middle' ? low <= 8 && high >= 6 : stage === 'high' ? low <= 12 && high >= 9 : false;
 }
@@ -38,7 +44,7 @@ export function buildParentGuideData(guide: ParentGuide, input: School[] = [], p
   const base: GuideData = { summary: [], headers: [], rows: [], note: '', bars: [] };
   if (guide.kind === 'zones' || guide.kind === 'editorial') return base;
   if (guide.kind === 'private') {
-    const all = canonical(privateInput, s => s.ncesId);
+    const all = canonical(privateInput, s => s.ncesId).filter(s => !isClosedPrivateSchool(s.ncesId));
     const borough = guide.privateScope?.borough;
     const elementaryOnly = guide.privateScope?.elementaryOnly ?? true;
     // Only reuse a sourced price when the featured example matches the exact school profile.
@@ -52,13 +58,17 @@ export function buildParentGuideData(guide: ParentGuide, input: School[] = [], p
     const bars = [...boroughs, 'Not recorded'].map(b => ({ label: b, count: matches.filter(s => (s.borough || 'Not recorded') === b).length }));
     const dated = matches.filter(s => s.dataSourceYear != null).length;
     const years = [...new Set(matches.map(s => s.dataSourceYear).filter((y): y is number => y != null))].sort((a, b) => b - a);
-    const throughMiddle = matches.filter(s => s.highestGrade != null && /^\d+$/.test(s.highestGrade) && Number(s.highestGrade) >= 8).length;
+    const throughMiddle = matches.filter(s => Number(verifiedPrivateAdmissions(s.ncesId)?.gradeSpan.highestGrade ?? s.highestGrade) >= 8).length;
     return {
       summary: [elementaryOnly ? `${matches.length} of ${all.length} distinct private-school records explicitly include elementary grades (K–5). This is database coverage, not a count of open seats or a ranked list.` : `${matches.length} of ${all.length} distinct private-school records are listed in ${borough}. This is database coverage across recorded grade spans, not a count of operating schools, open seats or a ranked list.`, elementaryOnly ? `${throughMiddle} of these elementary-serving records also list grades through at least eighth grade. A longer grade span may reduce school changes, but does not guarantee progression between divisions.` : `${matches.filter(hasPrivateElementary).length} records explicitly include elementary grades; ${matches.filter(s => privateSchoolServesStage(s, 'middle')).length} overlap grades 6–8 and ${matches.filter(s => privateSchoolServesStage(s, 'high')).length} overlap grades 9–12. These groups overlap and must not be added together.`, `${dated} of these ${matches.length} records have a source year${years.length ? `: ${years.map(y => `${y} (${matches.filter(s => s.dataSourceYear === y).length} schools)`).join('; ')}` : ''}. Different survey years should not be treated as one current-year snapshot.`],
       bars: borough ? ['elementary', 'middle', 'high'].map(stage => ({ label: {elementary:'Elementary (K–5)',middle:'Middle (6–8)',high:'High (9–12)'}[stage]!, count: matches.filter(s => privateSchoolServesStage(s, stage)).length })) : bars,
-      filters: borough ? [{label:'Elementary (K–5)',value:'stage:elementary'},{label:'Middle (6–8)',value:'stage:middle'},{label:'High (9–12)',value:'stage:high'}] : boroughs.map(b=>({label:b,value:b})), headers: ['Borough', 'Recorded grade span', 'Whole-school enrollment', 'NCES source year', 'Recorded affiliation / type', 'Students per FTE teacher', 'Current tuition / aid'],
-      rows: matches.map(s => ({ id: s.ncesId, name: s.name, href: `/private-school/${getPrivateSchoolSlug(s)}`, tags:[s.borough || 'Not recorded', ...['elementary','middle','high'].filter(stage=>privateSchoolServesStage(s,stage)).map(stage=>`stage:${stage}`)], website: safeWebsite(s.website), evidenceUrl:`https://nces.ed.gov/surveys/pss/privateschoolsearch/school_detail.asp?ID=${encodeURIComponent(s.ncesId)}`, cells: [s.borough || unknown, s.gradesOffered || `${s.lowestGrade || '?'}–${s.highestGrade || '?'}`, s.enrollment == null ? unknown : s.enrollment.toLocaleString('en-US'), s.dataSourceYear?.toString() || unknown, `${s.religiousAffiliation || 'Affiliation not recorded'} / ${s.schoolType || 'Type not recorded'}`, s.studentTeacherRatio == null || s.studentTeacherRatio < 0 ? unknown : String(s.studentTeacherRatio), publishedTuition.get(`/private-school/${getPrivateSchoolSlug(s)}`) ?? 'Not independently verified — request a dated fee and aid schedule'] })),
-      note: `All matching canonical NCES IDs, alphabetically, not endorsements. Grade spans and affiliations are recorded import values, not independently confirmed current provision. ${elementaryOnly ? 'Ungraded/unknown ranges are excluded.' : 'Unknown grade ranges remain in the unfiltered list but are excluded from stage filters.'} Source year dates the directory survey, not tuition. Whole-school students per full-time-equivalent teacher is not class size. We withhold unverified tuition amounts and do not treat missing aid/affiliation fields as “no.” Use each NCES source and school website to check identity, grades and current admissions.`,
+      filters: borough ? [{label:'Elementary (K–5)',value:'stage:elementary'},{label:'Middle (6–8)',value:'stage:middle'},{label:'High (9–12)',value:'stage:high'}] : boroughs.map(b=>({label:b,value:b})), headers: ['Borough', 'Grade span', 'Whole-school enrollment', 'NCES source year', 'Recorded affiliation / type', 'Students per FTE teacher', 'Current tuition / aid'],
+      rows: matches.map(s => {
+        const verified = verifiedPrivateAdmissions(s.ncesId);
+        const gradeSpan = verified ? `${verified.gradeSpan.label} · school-confirmed` : (s.gradesOffered || `${s.lowestGrade || '?'}–${s.highestGrade || '?'}`);
+        return { id: s.ncesId, name: verified?.displayName ?? s.name, href: `/private-school/${getPrivateSchoolSlug(s)}`, tags:[s.borough || 'Not recorded', ...['elementary','middle','high'].filter(stage=>privateSchoolServesStage(s,stage)).map(stage=>`stage:${stage}`)], website: safeWebsite(verified?.fallbackAdmissionsUrl ?? verified?.admissionsUrl ?? s.website), evidenceUrl:`https://nces.ed.gov/surveys/pss/privateschoolsearch/school_detail.asp?ID=${encodeURIComponent(s.ncesId)}`, cells: [s.borough || unknown, gradeSpan, s.enrollment == null ? unknown : s.enrollment.toLocaleString('en-US'), s.dataSourceYear?.toString() || unknown, `${s.religiousAffiliation || 'Affiliation not recorded'} / ${s.schoolType || 'Type not recorded'}`, s.studentTeacherRatio == null || s.studentTeacherRatio < 0 ? unknown : String(s.studentTeacherRatio), publishedTuition.get(`/private-school/${getPrivateSchoolSlug(s)}`) ?? 'Not independently verified — request a dated fee and aid schedule'] };
+      }),
+      note: `Matching NCES IDs, excluding known closures. Unless labeled school-confirmed, grade spans and affiliations reflect the recorded survey, not current provision. ${elementaryOnly ? 'Ungraded/unknown ranges are excluded.' : 'Unknown grade ranges remain in the unfiltered list but are excluded from stage filters.'} Source year dates the directory survey, not tuition. Whole-school students per full-time-equivalent teacher is not class size. We withhold unverified tuition amounts and do not treat missing aid/affiliation fields as “no.” Use each NCES source and school website to check identity, grades and current admissions.`,
     };
   }
   if (guide.kind === 'continuity') {

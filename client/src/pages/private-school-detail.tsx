@@ -1,6 +1,8 @@
 import { useParams, Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { type PrivateSchool } from "@shared/schema";
+import { PrivateSchoolDirectoryNotice } from "@shared/PrivateSchoolDirectoryNotice";
+import { closureDateLabel, getPrivateSchoolDirectoryUpdate, ncesSnapshotLabel, verifiedPrivateAdmissions } from "@shared/private-school-directory-updates";
 import { formatTuition, getTuitionRange, getSelectivityDisplay, getGradeRangeDisplay, getProgramEmphasisLabel, extractNcesIdFromSlug, getPrivateSchoolSlug } from "@shared/school-utils";
 import { getQueryFn } from "@/lib/queryClient";
 import { Button } from "@/components/ui/button";
@@ -89,7 +91,7 @@ interface DemographicData {
   multiRacialPercent: number | null;
 }
 
-function DemographicsChart({ data }: { data: DemographicData }) {
+function DemographicsChart({ data, sourceLabel }: { data: DemographicData; sourceLabel: string }) {
   const demographics = [
     { label: 'White', value: data.whitePercent, color: '#3b82f6' },
     { label: 'Hispanic/Latino', value: data.hispanicPercent, color: '#f59e0b' },
@@ -128,7 +130,7 @@ function DemographicsChart({ data }: { data: DemographicData }) {
         </div>
       ))}
       <p className="text-xs text-muted-foreground pt-2 border-t mt-3">
-        Source: NCES Private School Universe Survey (PSS) 2023-24
+        Source: NCES Private School Universe Survey ({sourceLabel})
       </p>
     </div>
   );
@@ -198,8 +200,16 @@ export default function PrivateSchoolDetail() {
     );
   }
 
-  const pageTitle = `${school.name} | NYC Private School`;
-  const pageDescription = `${school.name} is a private ${school.coedStatus === 'coed' ? 'coeducational' : school.coedStatus === 'male' ? "boys'" : "girls'"} school in ${school.borough || 'NYC'}${school.religiousAffiliation && school.religiousAffiliation !== 'Non-Religious' ? ` with ${school.religiousAffiliation} affiliation` : ''}. Grades ${getGradeRangeDisplay(school)}.`;
+  const update = getPrivateSchoolDirectoryUpdate(school.ncesId);
+  const archive = update?.status === 'permanently_closed' ? update : undefined;
+  const current = verifiedPrivateAdmissions(school.ncesId);
+  const displayName = current?.displayName ?? school.name;
+  const pageTitle = archive ? `${school.name} (Permanently Closed) | NYC School Ratings` : `${displayName} | NYC Private School`;
+  const pageDescription = archive
+    ? `Cathedral High School closed permanently on ${closureDateLabel(archive.effectiveDate)}. View its historical profile and official transcript instructions.`
+    : current
+      ? `${displayName} at ${current.campus} lists ${current.programs.join(' and ')} for ${current.entryCycle}. Check the school’s admissions information.`
+      : `${school.name} is a private ${school.coedStatus === 'coed' ? 'coeducational' : school.coedStatus === 'male' ? "boys'" : "girls'"} school in ${school.borough || 'NYC'}${school.religiousAffiliation && school.religiousAffiliation !== 'Non-Religious' ? ` with ${school.religiousAffiliation} affiliation` : ''}. Grades ${getGradeRangeDisplay(school)}.`;
 
   const selectivityInfo = getSelectivityDisplay(school.admissionsSelectivity);
   
@@ -220,11 +230,11 @@ export default function PrivateSchoolDetail() {
         canonicalPath={`/private-school/${getPrivateSchoolSlug(school)}`}
         keywords={keywords}
       />
-      <StructuredData
+      {!archive && <StructuredData
         data={{
           "@context": "https://schema.org",
           "@type": "School",
-          name: school.name,
+          name: displayName,
           address: {
             "@type": "PostalAddress",
             streetAddress: school.address,
@@ -233,9 +243,9 @@ export default function PrivateSchoolDetail() {
             postalCode: school.zipCode || undefined,
           },
           telephone: school.phone || undefined,
-          url: school.website || undefined,
+          url: current?.fallbackAdmissionsUrl || current?.admissionsUrl || school.website || undefined,
         }}
-      />
+      />}
       <AppHeader />
 
       <main className="container mx-auto px-4 py-6 max-w-5xl">
@@ -249,7 +259,7 @@ export default function PrivateSchoolDetail() {
 
           <div className="flex flex-wrap items-center gap-2 mb-2">
             <Badge variant="secondary" className="bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300">
-              Private School
+              {archive ? 'Historical profile' : 'Private School'}
             </Badge>
             {school.isReligious && school.religiousAffiliation && (
               <Badge variant="outline" className="border-amber-300 text-amber-700 dark:border-amber-700 dark:text-amber-400">
@@ -262,7 +272,7 @@ export default function PrivateSchoolDetail() {
                 {school.coedStatus === 'male' ? "All Boys" : "All Girls"}
               </Badge>
             )}
-            {school.hasFinancialAid && (
+            {!archive && !current && school.hasFinancialAid && (
               <Badge variant="outline" className="border-green-300 text-green-700 dark:border-green-700 dark:text-green-400">
                 <DollarSign className="w-3 h-3 mr-1" />
                 Financial Aid Available
@@ -271,37 +281,39 @@ export default function PrivateSchoolDetail() {
           </div>
 
           <h1 className="text-2xl md:text-3xl font-bold mb-2" data-testid="text-school-name">
-            {school.name}
+            {displayName}
           </h1>
 
           <div className="flex flex-wrap items-center gap-4 text-muted-foreground text-sm">
             <span className="flex items-center gap-1">
               <MapPin className="w-4 h-4" />
-              {school.borough || school.city}, NY {school.zipCode}
+              {archive ? 'Former campus: East Harlem' : `${school.borough || school.city}, NY ${school.zipCode || ''}`}
             </span>
-            {school.gradesOffered && (
+            {!archive && (current || school.gradesOffered) && (
               <span className="flex items-center gap-1">
                 <GraduationCap className="w-4 h-4" />
-                Grades {getGradeRangeDisplay(school)}
+                Grades {current?.gradeSpan.label ?? getGradeRangeDisplay(school)}
               </span>
             )}
           </div>
         </div>
 
+        <PrivateSchoolDirectoryNotice school={school} />
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2 space-y-6">
-            <PrivateSchoolMap
+            {!archive && <PrivateSchoolMap
               schoolName={school.name}
               latitude={school.latitude}
               longitude={school.longitude}
               address={school.address}
-            />
+            />}
             
             <Card data-testid="card-overview">
               <CardHeader>
-                <CardTitle className="text-lg">School Overview</CardTitle>
+                <CardTitle className="text-lg">{archive ? 'Historical school overview' : 'School Overview'}</CardTitle>
               </CardHeader>
               <CardContent>
+                {update && <p className="mb-3 text-sm text-muted-foreground">NCES snapshot: {ncesSnapshotLabel(school)}. These figures do not describe current enrollment.</p>}
                 <div className="flex flex-wrap justify-center gap-4">
                   <div className="text-center p-4 bg-muted/50 rounded-lg min-w-[120px] flex-1 max-w-[160px]">
                     <div className="text-2xl font-bold text-primary">{school.enrollment || '—'}</div>
@@ -395,7 +407,7 @@ export default function PrivateSchoolDetail() {
                 </CardHeader>
                 <CardContent>
                   {isPremium ? (
-                    <DemographicsChart data={{
+                    <DemographicsChart sourceLabel={ncesSnapshotLabel(school)} data={{
                       asianPercent: school.asianPercent,
                       blackPercent: school.blackPercent,
                       hispanicPercent: school.hispanicPercent,
@@ -444,7 +456,7 @@ export default function PrivateSchoolDetail() {
               </Card>
             )}
 
-            <Card data-testid="card-tuition">
+            {!archive && <Card data-testid="card-tuition">
               <CardHeader>
                 <CardTitle className="text-lg flex items-center gap-2">
                   <DollarSign className="w-5 h-5" />
@@ -501,9 +513,9 @@ export default function PrivateSchoolDetail() {
                   </div>
                 )}
               </CardContent>
-            </Card>
+            </Card>}
 
-            <Card data-testid="card-admissions">
+            {!archive && !current && <Card data-testid="card-admissions">
               <CardHeader>
                 <CardTitle className="text-lg flex items-center gap-2">
                   <FileText className="w-5 h-5" />
@@ -570,7 +582,7 @@ export default function PrivateSchoolDetail() {
                   </div>
                 )}
               </CardContent>
-            </Card>
+            </Card>}
 
             {school.programEmphasis && school.programEmphasis.length > 0 && (
               <Card data-testid="card-programs">
@@ -614,13 +626,13 @@ export default function PrivateSchoolDetail() {
           </div>
 
           <div className="space-y-6">
-            <SafetyIndexCard
+            {!archive && <SafetyIndexCard
               schoolType="private"
               schoolKey={school.ncesId}
               schoolName={school.name}
-            />
+            />}
 
-            <Card data-testid="card-contact">
+            {!archive && <Card data-testid="card-contact">
               <CardHeader className="pb-3">
                 <div className="flex items-center justify-between gap-2">
                   <CardTitle className="text-lg">Contact Information</CardTitle>
@@ -696,7 +708,7 @@ export default function PrivateSchoolDetail() {
                   )}
                 </div>
               </CardContent>
-            </Card>
+            </Card>}
 
             {school.isReligious && (
               <Card data-testid="card-religious">
@@ -731,9 +743,12 @@ export default function PrivateSchoolDetail() {
 
             <Card data-testid="card-school-details">
               <CardHeader>
-                <CardTitle className="text-lg">School Details</CardTitle>
+                <CardTitle className="text-lg">{update ? 'Recorded school details' : 'School Details'}</CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
+                {update && <p className="text-sm text-muted-foreground">NCES snapshot: {ncesSnapshotLabel(school)}</p>}
+                {archive && school.address && <p className="text-sm">Address in the older NCES snapshot: {school.address}</p>}
+                {update && school.gradesOffered && <p className="text-sm">Grades in the older NCES snapshot: {getGradeRangeDisplay(school)}</p>}
                 <div className="flex items-center justify-between">
                   <span className="text-sm text-muted-foreground">School Type</span>
                   <span className="text-sm font-medium capitalize">{school.schoolType || 'Day School'}</span>
@@ -784,7 +799,7 @@ export default function PrivateSchoolDetail() {
         </div>
 
           {/* FAQ Card */}
-          <Card data-testid="card-faq" className="mt-6">
+          {!archive && !current && <Card data-testid="card-faq" className="mt-6">
             <CardHeader>
               <CardTitle className="text-lg flex items-center gap-2">
                 <HelpCircle className="w-5 h-5" />
@@ -882,7 +897,7 @@ export default function PrivateSchoolDetail() {
                 </AccordionItem>
               </Accordion>
             </CardContent>
-          </Card>
+          </Card>}
 
       </main>
 
