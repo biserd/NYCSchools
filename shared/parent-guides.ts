@@ -14,7 +14,8 @@ export type ParentGuide = {
   shortlistMode?: 'pre-k' | 'kindergarten';
   verified?: {
     heading: string; caption: string; firstColumn?: string; columns: string[]; takeaway: string; layout?: 'cards';
-    rows: Array<{ name: string; profile?: string; cells: string[]; sources: GuideLink[]; dbKey?: string }>;
+    entryGroups?: { heading: string; note: string; groups: Array<{ value: string; label: string }> };
+    rows: Array<{ name: string; profile?: string; cells: string[]; sources: GuideLink[]; dbKey?: string; entryGroup?: string }>;
   };
   questions: Array<{ title: string; text: string }>;
   columns: string[]; comparison: string[][];

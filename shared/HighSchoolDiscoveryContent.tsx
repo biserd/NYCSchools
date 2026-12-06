@@ -96,20 +96,42 @@ export function QueensHighSchoolFinder({ data, pending = false, interactive = fa
   const [second, setSecond] = useState('');
   const schools = data ?? [];
   const matches = filterHighSchoolDirectory(schools, query, area, method);
+  const screened = schools.filter(s => (s.screenedPrograms?.length ?? 0) > 0);
+  const screenedYears = [...new Set(screened.flatMap(s => (s.screenedPrograms ?? []).map(program => program.year)))].sort();
   const areas = [...new Set(schools.flatMap(s => s.neighborhood ? [s.neighborhood] : []))].sort();
   const methods = HIGH_SCHOOL_METHODS.filter(m => schools.some(s => s.methods.includes(m)));
   const a = schools.find(s => s.dbn === first);
   const b = schools.find(s => s.dbn === second);
   const activeFilters = !!(query || area || method);
   const clear = () => { setQuery(''); setArea(''); setMethod(''); };
+  const showScreened = () => {
+    setMethod(current => current === 'Screened' ? '' : 'Screened');
+    document.getElementById('queens-school-list')?.focus();
+  };
   return <div className="space-y-8" data-queens-high-school-finder>
     <header className="space-y-3">
       <p className="font-semibold text-primary">Queens school finder</p>
       <h1 className="text-3xl font-bold tracking-tight md:text-5xl">{QUEENS_FINDER.heading}</h1>
       <p className="max-w-3xl text-lg text-muted-foreground">Explore district and charter high schools in Queens, NY. Start with a neighborhood or program, then compare two schools before you make a shortlist.</p>
     </header>
+    <section className="space-y-3 rounded-lg border bg-muted/30 p-4 sm:p-5" aria-labelledby="queens-screened-programs">
+      <h2 id="queens-screened-programs" className="text-xl font-semibold">Which Queens high schools have screened programs?</h2>
+      <p>Screened is an admissions method for an individual program, not a label for every program at a school. A program may ask for an additional assessment. Screened admissions are different from the SHSAT pathway for specialized high schools.</p>
+      {screened.length > 0 && <>
+        <p><strong>{screened.length} Queens {screened.length === 1 ? 'school has' : 'schools have'} at least one recorded screened program</strong> in the {screenedYears.join(', ')} {screenedYears.length === 1 ? 'directory snapshot' : 'directory snapshots'}. Here {screened.length === 1 ? 'is one example' : 'are a few examples'}, listed alphabetically:</p>
+        <ul className="list-disc space-y-2 pl-5 text-sm">
+          {screened.slice(0, 3).map(s => <li key={s.dbn}>
+            <a href={s.href} className={link}>{s.name}</a>
+            {s.screenedPrograms?.[0]?.name && <>: {s.screenedPrograms[0].name}</>}
+            {' · '}{s.screenedPrograms?.[0]?.year}
+          </li>)}
+        </ul>
+        {interactive ? <button type="button" className={`${link} min-h-11 font-semibold`} aria-pressed={method === 'Screened'} onClick={showScreened}>Show schools with screened programs</button> : <a className={link} href="#queens-school-list">Browse the full Queens school directory</a>}
+      </>}
+      <p className="text-sm text-muted-foreground">These records are not a live list of openings. In <a className={link} href={MYSCHOOLS_HIGH_SCHOOL} {...external}>MySchools</a>, confirm the exact program, its screening requirements, and any additional assessment for your entry year.</p>
+    </section>
     <section className={subsection} aria-labelledby="queens-school-list">
-      <h2 className="text-2xl font-semibold" id="queens-school-list">Browse Queens high schools</h2>
+      <h2 className="scroll-mt-24 text-2xl font-semibold" id="queens-school-list" tabIndex={-1}>Browse Queens high schools</h2>
       <p className="text-sm text-muted-foreground">Alphabetical, not a ranking. Neighborhood labels identify school locations where mapped, not enrollment zones.</p>
       {interactive && schools.length > 0 && <div className="space-y-3 rounded-lg border bg-muted/30 p-4">
         <div className="grid gap-3 md:grid-cols-3">
@@ -139,6 +161,9 @@ export function QueensHighSchoolFinder({ data, pending = false, interactive = fa
           <p className="text-sm text-muted-foreground">{[s.neighborhood, s.kind, `Grades ${s.grades}`, s.zip].filter(Boolean).join(' · ')}</p>
           {s.address && <p className="text-sm">{s.address}</p>}
           <p className="text-sm"><strong>Admissions:</strong> {displayMethods(s)}</p>
+          {method === 'Screened' && !!s.screenedPrograms?.length && <ul className="list-disc pl-5 text-sm" aria-label="Recorded screened programs">
+            {s.screenedPrograms.map(program => <li key={JSON.stringify(program)}>{program.name ?? 'Screened program name not recorded'} ({program.year})</li>)}
+          </ul>}
           {s.programs.length > 0 && <p className="text-sm"><strong>Recorded programs{directoryYear(s)}:</strong> {s.programs.slice(0, 3).join(' · ')}</p>}
           <p className="text-sm"><strong>Four-year graduation:</strong> {s.graduation.length ? <Result value={s.graduation[0]} /> : 'No verified result available'}</p>
         </li>)}

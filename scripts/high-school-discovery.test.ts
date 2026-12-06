@@ -28,7 +28,10 @@ sqlite.exec(`
   CREATE TABLE hs_admissions_program (dbn TEXT, program_name TEXT, interest_area TEXT, admission_method TEXT, data_year TEXT);
   INSERT INTO hs_admissions_program VALUES
     ('25Q525','Humanities','Humanities','Screened','2025-26'),
+    ('25Q525','Humanities','Humanities','Screened','2025-26'),
+    ('25Q525','Open pathway','Design','Unscreened','2025-26'),
     ('25Q525','Past track','Old program','Audition','2024-25'),
+    ('25Q525','Past screened track','Old program','Screened','2024-25'),
     ('02M475','Stuyvesant','Science','Test','2025-26'),
     ('28Q687','Science','Science','Screened','2025-26'),
     ('84Q123','Charter option','Technology','Unscreened','2025-26'),
@@ -57,6 +60,10 @@ const sqliteDatabase = {
 } as unknown as Database;
 const withFixture = <T,>(fn: () => Promise<T>) => withDatabaseInstance(sqliteDatabase, fn);
 const base = '<html><head><title>Base</title><meta name="description" content="base"></head><body><div id="root"></div></body></html>';
+const privateGuide = '/guides/private-middle-schools-nyc';
+const privateHeading = 'NYC Private Middle Schools: Grade 6 Entry, Tuition &amp; Aid';
+const entryQuestion = 'Which NYC private middle schools regularly take new sixth graders?';
+const screenedQuestion = 'Which Queens high schools have screened programs?';
 
 await withFixture(async () => {
   const rows = await loadHighSchoolDiscovery('queens');
@@ -66,9 +73,12 @@ await withFixture(async () => {
   const charter = rows.find(s => s.dbn === '84Q123')!;
   assert.equal(charter.kind, 'Public charter');
   assert.equal(townsend.neighborhood, 'Kew Gardens Hills');
-  assert.deepEqual(townsend.methods, ['Screened'], 'old row does not drive current method');
+  assert.deepEqual(townsend.methods, ['Screened', 'Open'], 'old row does not drive current method');
+  assert.deepEqual(townsend.screenedPrograms, [{ name: 'Humanities', year: '2025-26' }], 'only unique screened programs from the latest dated records');
   assert.deepEqual(charter.methods, ['Open'], 'unscreened is not screened');
   assert.deepEqual(york.methods, ['SHSAT'], 'current official roster wins over older program listing');
+  assert.equal(charter.screenedPrograms, undefined, 'undated screened record is not evidence');
+  assert.equal(york.screenedPrograms, undefined, 'specialized roster is not screened');
   assert.equal(townsend.graduation.length, 2, 'duplicates do not multiply outcome rows');
   assert.deepEqual(york.graduation.map(x => x.year), [2021], 'zero-size cohort ignored');
   assert.deepEqual(charter.graduation.map(x => x.percent), [0], 'valid zero preserved; conflicts withheld');
@@ -81,11 +91,21 @@ await withFixture(async () => {
   assert.equal(SPECIALIZED_SCHOOLS.find(s => s.method === 'Audition')?.dbn, '03M485');
   const queens = await renderSeoHtml(QUEENS_FINDER.path, base);
   assert.match(queens!, /rel="canonical" href="https:\/\/nycschoolsratings.com\/guides\/queens-high-schools"/);
+  assert.ok(queens?.includes('<title>Public High Schools in Queens, NY | School Finder</title>'));
   assert.match(queens!, /<h1\b[^>]*>Find public high schools in Queens<\/h1>/);
   assert.match(queens!, /href="\/school\/25q525-townsend-harris-high-school"/);
   assert.ok(queens!.includes('Class of 2025') && queens!.includes('high-school-discovery-queens'));
+  assert.ok(queens?.includes(screenedQuestion) && queens.includes('1 Queens school has at least one recorded screened program') && queens.includes('href="#queens-school-list"'));
+  const privateHtml = await renderSeoHtml(privateGuide, base);
+  assert.ok(privateHtml?.includes(`<title>${privateHeading}</title>`));
+  assert.match(privateHtml!, new RegExp(`<h1\\b[^>]*>${privateHeading}</h1>`));
+  assert.ok(privateHtml?.includes(`rel="canonical" href="https://nycschoolsratings.com${privateGuide}"`));
+  assert.ok(privateHtml?.includes(entryQuestion) && privateHtml.includes('Horace Mann School and Riverdale Country School') && privateHtml.includes('The Packer Collegiate Institute and Trinity School') && privateHtml.includes('href="#verified-examples"'));
+  const map = await renderSeoHtml('/map', base);
+  assert.ok(map?.includes('<title>NYC School District Map: Browse by Grade &amp; Borough</title>'));
   const city = await renderSeoHtml('/nyc-schools/high-schools', base);
   assert.ok(city?.includes('97.9%') && city.includes('99.5%') && city.includes('25Q525-vs-02M475') && city.includes(QUEENS_FINDER.path));
+  assert.ok(!city?.includes(screenedQuestion));
   const specialized = await renderSeoHtml('/program/specialized-high-schools', base);
   assert.ok(specialized?.includes('All nine NYC specialized high schools') && specialized.includes('href="/school/03m485-laguardia-high-school"'));
   for (const path of ['/nyc-schools/queens', '/explore-schools']) assert.ok((await renderSeoHtml(path, base))?.includes(QUEENS_FINDER.path));
@@ -135,6 +155,19 @@ if (process.argv.includes('--browser')) {
       page.on('pageerror', (err: Error) => errors.push(err.message));
       await page.goto(origin + QUEENS_FINDER.path);
       const finder = page.locator('[data-queens-high-school-finder]');
+      const shortcut = finder.getByRole('button', { name: 'Show schools with screened programs' });
+      await finder.getByRole('searchbox').fill('Humanities');
+      await finder.getByLabel('Neighborhood', { exact: true }).selectOption('Kew Gardens Hills');
+      await shortcut.click();
+      await finder.getByRole('list', { name: 'Recorded screened programs' }).getByText('Humanities (2025-26)', { exact: true }).waitFor();
+      assert.equal(await shortcut.getAttribute('aria-pressed'), 'true');
+      assert.equal(await finder.getByLabel('Recorded admissions method').inputValue(), 'Screened');
+      assert.equal(await finder.getByRole('searchbox').inputValue(), 'Humanities');
+      assert.equal(await finder.getByLabel('Neighborhood', { exact: true }).inputValue(), 'Kew Gardens Hills');
+      assert.equal(await page.evaluate(() => document.activeElement?.id), 'queens-school-list');
+      await finder.getByRole('button', { name: 'Clear filters' }).click();
+      assert.equal(await shortcut.getAttribute('aria-pressed'), 'false');
+      await finder.getByText('3 of 3 schools').waitFor();
       await finder.getByRole('searchbox').fill('Jamaica');
       await finder.getByText('1 of 3 schools').waitFor();
       assert.ok(await finder.getByRole('link', { name: 'Queens High School for the Sciences at York College' }).isVisible());
@@ -149,7 +182,7 @@ if (process.argv.includes('--browser')) {
       assert.equal(await finder.getByRole('link', { name: 'Open full side-by-side comparison' }).getAttribute('href'), '/compare/25Q525-vs-28Q687');
       assert.equal(await page.locator('h1').count(), 1);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false);
-      for (const [path, h2] of [['/nyc-schools/high-schools','Compare two NYC public high schools'], ['/program/specialized-high-schools','All nine NYC specialized high schools']]) {
+      for (const [path, h2] of [[privateGuide, entryQuestion], ['/nyc-schools/high-schools','Compare two NYC public high schools'], ['/program/specialized-high-schools','All nine NYC specialized high schools']]) {
         await page.goto(origin + path);
         await page.getByRole('heading', { name: h2 }).waitFor();
         assert.equal(await page.locator('h1').count(), 1);
@@ -165,4 +198,4 @@ if (process.argv.includes('--browser')) {
   }
 }
 sqlite.close();
-console.log('Queens coverage, cohort alignment, official admissions, crawlable HTML, sitemap and internal links passed.');
+console.log('Queens coverage, cohort alignment, verified admissions, both guides’ HTML, sitemap and internal links passed.');

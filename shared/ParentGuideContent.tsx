@@ -81,7 +81,19 @@ function VerifiedExamples({ evidence }: { evidence: NonNullable<ParentGuide['ver
     </section>)}</div>
     <p className="rounded-lg border border-primary/20 bg-primary/5 p-4"><strong>For your shortlist: </strong>{evidence.takeaway}</p>
   </section>;
-  return <section className="my-8 space-y-4" aria-labelledby="verified-examples">
+  return <>
+  {evidence.entryGroups && <section className="mb-8 space-y-3 rounded-lg border bg-muted/30 p-4 sm:p-5" aria-labelledby="entry-shortlist-heading">
+    <h2 id="entry-shortlist-heading" className="text-xl font-semibold">{evidence.entryGroups.heading}</h2>
+    <dl className="grid gap-3 sm:grid-cols-2">
+      {evidence.entryGroups.groups.map(group => <div key={group.value} className="min-w-0">
+        <dt className="font-semibold">{group.label}</dt>
+        <dd>{evidence.rows.filter(row => row.entryGroup === group.value).map(row => row.name.split(' · ')[0]).join(' and ')}</dd>
+      </div>)}
+    </dl>
+    <p className="text-sm text-muted-foreground">{evidence.entryGroups.note}</p>
+    <GuideAnchor link={{ href: '#verified-examples', label: 'Compare tuition, fees and aid' }} />
+  </section>}
+  <section className="my-8 space-y-4" aria-labelledby="verified-examples">
     <h2 id="verified-examples" className="text-2xl font-semibold">{evidence.heading}</h2>
     <p className="text-sm text-muted-foreground md:hidden">Swipe the table to see all columns and sources.</p>
     <div className="overflow-x-auto rounded-lg border" role="region" aria-labelledby="verified-examples" tabIndex={0}>
@@ -96,7 +108,7 @@ function VerifiedExamples({ evidence }: { evidence: NonNullable<ParentGuide['ver
       </table>
     </div>
     <p className="rounded-lg border border-primary/20 bg-primary/5 p-4 leading-relaxed"><strong>What this means for your shortlist:</strong> {evidence.takeaway}</p>
-  </section>;
+  </section></>;
 }
 export function GuideEvidence({ data, showRecordSources = true }: { data: GuideData; showRecordSources?: boolean }) {
   const [filter,setFilter] = useState('');

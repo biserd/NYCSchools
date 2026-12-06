@@ -12,7 +12,7 @@ export const QUEENS_FINDER = {
   title: 'Public High Schools in Queens, NY | School Finder',
   heading: 'Find public high schools in Queens',
   description: 'Browse Queens public high schools by neighborhood and admissions method. Compare school programs and dated graduation results, then open full school profiles.',
-  updated: '2026-11-29',
+  updated: '2026-12-06',
 } as const;
 
 export const HIGH_SCHOOL_EXAMPLES = ['25Q525', '02M475'] as const;
@@ -39,6 +39,7 @@ export type FinderSchool = {
   zip: string | null; address: string; neighborhood: string | null;
   kind: 'District public' | 'Public charter'; methods: Method[];
   programYears: string[]; programs: string[]; graduation: Graduation[];
+  screenedPrograms?: { name: string | null; year: string }[];
 };
 
 export function queensIdentity(dbn: string, recordedBorough: string | null) {
@@ -114,12 +115,20 @@ export function buildHighSchoolDirectory(identities: HighSchoolIdentity[], progr
       const methods = new Set(currentRecords.flatMap(p => p.admission_method?.trim() ? [methodName(p.admission_method.trim())] : []));
       if (official) { methods.clear(); methods.add(official); }
       const programs = [...new Set(currentRecords.flatMap(p => [p.interest_area, p.program_name]).map(p => p?.trim()).filter((p): p is string => !!p))].sort();
+      const screenedPrograms = scope === 'queens' && methods.has('Screened')
+        ? [...new Map(currentRecords.flatMap(p => {
+          if (methodName(p.admission_method?.trim() ?? '') !== 'Screened') return [];
+          const entry = { name: p.program_name?.trim() || null, year: p.data_year!.trim() };
+          return [[JSON.stringify(entry), entry] as const];
+        })).values()]
+        : undefined;
       return { dbn: s.dbn, name: s.name, href: `/school/${getSchoolSlug(s)}`, grades: s.grade_band,
         district: s.district, zip: s.zip_code, address: s.address, neighborhood: s.neighborhood,
         kind: s.dbn.startsWith('84') ? 'Public charter' : 'District public',
         methods: HIGH_SCHOOL_METHODS.filter(m => methods.size ? methods.has(m) : m === 'Not verified'),
         programYears: [...new Set(currentRecords.map(row => row.data_year!.trim()))].sort(), programs,
-        graduation: graduationRecords(byOutcome.get(s.dbn) ?? []) };
+        graduation: graduationRecords(byOutcome.get(s.dbn) ?? []),
+        ...(screenedPrograms?.length ? { screenedPrograms } : {}) };
     }).sort((a, b) => a.name.localeCompare(b.name) || a.dbn.localeCompare(b.dbn));
 }
 
