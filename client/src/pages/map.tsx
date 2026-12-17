@@ -17,6 +17,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { Badge } from "@/components/ui/badge";
 import { MapDiscoveryContent } from '@shared/MapDiscoveryContent';
 import { MAP_META } from '@shared/discovery-pages';
+import { MAP_BOROUGH_OPTIONS, compatibleMapDistrict, mapBoroughForDistrict, matchesMapBorough, parseMapBorough } from "@shared/map-borough";
 
 interface UserZones {
   elementary: string | null;
@@ -133,12 +134,11 @@ export default function MapPage() {
   const urlParams = useMemo(() => new URLSearchParams(searchString), [searchString]);
   
   // Initialize state from URL parameters
-  // Start citywide; shared URLs can select a district.
-  const [selectedDistrict, setSelectedDistrict] = useState(() => {
-    const district = urlParams.get("district");
-    if (district) return district;
-    return "all";
-  });
+  // Start citywide; shared URLs can select a borough or district.
+  const [selectedBorough, setSelectedBorough] = useState(() => parseMapBorough(urlParams.get("borough")));
+  const [selectedDistrict, setSelectedDistrict] = useState(() =>
+    compatibleMapDistrict(parseMapBorough(urlParams.get("borough")), urlParams.get("district"))
+  );
   const [selectedType, setSelectedType] = useState(() => urlParams.get("type") || "all");
   const [selectedGT, setSelectedGT] = useState(() => urlParams.get("gt") || "all");
   const [selectedDL, setSelectedDL] = useState(() => urlParams.get("dl") || "all");
@@ -183,7 +183,7 @@ export default function MapPage() {
     
     // Parse new URL params and update state
     const newParams = new URLSearchParams(searchString);
-    const district = newParams.get("district");
+    const borough = parseMapBorough(newParams.get("borough"));
     const type = newParams.get("type");
     const gt = newParams.get("gt");
     const dl = newParams.get("dl");
@@ -193,12 +193,8 @@ export default function MapPage() {
     const source = newParams.get("source");
     const centerType = newParams.get("centerType");
     
-    // Restore an explicit district or the citywide default.
-    if (district) {
-      setSelectedDistrict(district);
-    } else {
-      setSelectedDistrict("all");
-    }
+    setSelectedBorough(borough);
+    setSelectedDistrict(compatibleMapDistrict(borough, newParams.get("district")));
     
     setSelectedType(type || "all");
     setSelectedGT(gt || "all");
@@ -242,6 +238,7 @@ export default function MapPage() {
   useEffect(() => {
     updateURL({
       district: selectedDistrict,
+      borough: selectedBorough,
       type: selectedType,
       gt: selectedGT,
       dl: selectedDL,
@@ -252,7 +249,7 @@ export default function MapPage() {
       centerType: selectedNyceecType,
       seatType: selectedTwokSeatType,
     });
-  }, [selectedDistrict, selectedType, selectedGT, selectedDL, selectedIEP, selectedZipCode, selectedZoned, dataSource, selectedNyceecType, selectedTwokSeatType, updateURL]);
+  }, [selectedDistrict, selectedBorough, selectedType, selectedGT, selectedDL, selectedIEP, selectedZipCode, selectedZoned, dataSource, selectedNyceecType, selectedTwokSeatType, updateURL]);
 
   const { data: allSchools } = useQuery<School[]>({
     queryKey: ["/api/schools"],
@@ -291,6 +288,10 @@ export default function MapPage() {
   // Apply all filters
   const filteredSchools = useMemo(() => {
     let result = schoolsWithCoords;
+
+    if (selectedBorough !== "all") {
+      result = result.filter(school => matchesMapBorough(selectedBorough, school.borough, school.dbn));
+    }
     
     // District filter
     if (selectedDistrict !== "all") {
@@ -425,14 +426,14 @@ export default function MapPage() {
     }
     
     return result;
-  }, [schoolsWithCoords, selectedDistrict, selectedType, selectedGT, selectedDL, selectedIEP, selectedZipCode, selectedZoned, userZones]);
+  }, [schoolsWithCoords, selectedBorough, selectedDistrict, selectedType, selectedGT, selectedDL, selectedIEP, selectedZipCode, selectedZoned, userZones]);
 
   // Filter NYCEEC centers with coordinates
   const filteredNyceecCenters = useMemo(() => {
     if (!allNyceecCenters) return [];
     
     let result = allNyceecCenters.filter(
-      center => center.latitude !== null && center.longitude !== null
+      center => center.latitude !== null && center.longitude !== null && matchesMapBorough(selectedBorough, center.borough)
     );
     
     // District filter
@@ -451,14 +452,14 @@ export default function MapPage() {
     }
     
     return result;
-  }, [allNyceecCenters, selectedDistrict, selectedNyceecType, selectedZipCode]);
+  }, [allNyceecCenters, selectedBorough, selectedDistrict, selectedNyceecType, selectedZipCode]);
 
   // Filter 2-K centers with coordinates
   const filteredTwokCenters = useMemo(() => {
     if (!allTwokCenters) return [];
 
     let result = allTwokCenters.filter(
-      c => c.latitude !== null && c.longitude !== null
+      c => c.latitude !== null && c.longitude !== null && matchesMapBorough(selectedBorough, c.borough)
     );
 
     if (selectedDistrict !== "all") {
@@ -479,14 +480,14 @@ export default function MapPage() {
     }
 
     return result;
-  }, [allTwokCenters, selectedDistrict, selectedTwokSeatType, selectedZipCode]);
+  }, [allTwokCenters, selectedBorough, selectedDistrict, selectedTwokSeatType, selectedZipCode]);
 
   // Filter private schools with coordinates
   const filteredPrivateSchools = useMemo(() => {
     if (!allPrivateSchools) return [];
     
     let result = allPrivateSchools.filter(
-      school => school.latitude !== null && school.longitude !== null
+      school => school.latitude !== null && school.longitude !== null && matchesMapBorough(selectedBorough, school.borough)
     );
     
     // Zip code filter
@@ -494,30 +495,20 @@ export default function MapPage() {
       result = result.filter(s => s.zipCode === selectedZipCode);
     }
     
-    // Borough filter (using district selector - private schools don't have districts)
-    // Map district to borough for filtering
-    if (selectedDistrict !== "all") {
-      // For private schools, we'll filter by borough instead
-      // Districts 1-6: Manhattan, 7-12: Bronx, 13-23: Brooklyn, 24-30: Queens, 31: Staten Island
-      const districtNum = parseInt(selectedDistrict);
-      let borough: string | null = null;
-      if (districtNum >= 1 && districtNum <= 6) borough = "Manhattan";
-      else if (districtNum >= 7 && districtNum <= 12) borough = "Bronx";
-      else if ((districtNum >= 13 && districtNum <= 23) || districtNum === 32) borough = "Brooklyn";
-      else if (districtNum >= 24 && districtNum <= 30) borough = "Queens";
-      else if (districtNum === 31) borough = "Staten Island";
-      
-      if (borough) {
-        result = result.filter(s => s.borough === borough);
-      }
+    // Private schools have no public-school district. Preserve the borough
+    // scope of district-only links for this source.
+    const districtBorough = mapBoroughForDistrict(selectedDistrict);
+    if (districtBorough) {
+      result = result.filter(school => matchesMapBorough(districtBorough, school.borough));
     }
     
     return result;
-  }, [allPrivateSchools, selectedZipCode, selectedDistrict]);
+  }, [allPrivateSchools, selectedBorough, selectedZipCode, selectedDistrict]);
 
-  // Count active filters (District 2 is default, "all" is expanded view - neither counts as active)
+  // Count active filters; the default map is citywide.
   const activeFilterCount = useMemo(() => {
     return [
+      selectedBorough !== "all" ? 1 : 0,
       selectedDistrict !== "all" ? 1 : 0,
       selectedType !== "all" ? 1 : 0,
       selectedGT !== "all" ? 1 : 0,
@@ -526,7 +517,7 @@ export default function MapPage() {
       selectedZipCode && selectedZipCode.length === 5 ? 1 : 0,
       selectedZoned !== "all" ? 1 : 0,
     ].reduce((a, b) => a + b, 0);
-  }, [selectedDistrict, selectedType, selectedGT, selectedDL, selectedIEP, selectedZipCode, selectedZoned]);
+  }, [selectedBorough, selectedDistrict, selectedType, selectedGT, selectedDL, selectedIEP, selectedZipCode, selectedZoned]);
 
   // Filter URLs retain one indexable tool page; the guide answers boundary questions.
   const canonicalPath = "/map";
@@ -992,6 +983,7 @@ export default function MapPage() {
 
   // Clear all filters (reset to defaults)
   const clearFilters = () => {
+    setSelectedBorough("all");
     setSelectedDistrict("all");
     setSelectedType("all");
     setSelectedGT("all");
@@ -1004,6 +996,32 @@ export default function MapPage() {
     setSelectedTwokSeatType("all");
   };
 
+  const boroughDropdown = (
+    <Select value={selectedBorough} onValueChange={(value) => {
+      const borough = parseMapBorough(value);
+      setSelectedBorough(borough);
+      setSelectedDistrict(district => compatibleMapDistrict(borough, district));
+    }}>
+      <SelectTrigger aria-label="Borough" data-testid="select-map-borough" className="h-9">
+        <SelectValue placeholder="All Boroughs" />
+      </SelectTrigger>
+      <SelectContent className="z-[9999]">
+        {MAP_BOROUGH_OPTIONS.map(({ value, label }) => (
+          <SelectItem key={value} value={value}>{label}</SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+
+  const districtOptions = Array.from({ length: 32 }, (_, i) => String(i + 1))
+    .filter(district => selectedBorough === "all" || mapBoroughForDistrict(district) === selectedBorough);
+  const boroughLabel = MAP_BOROUGH_OPTIONS.find(option => option.value === selectedBorough)?.label;
+  const hasNoMatches =
+    dataSource === "nyceec" ? !!allNyceecCenters && filteredNyceecCenters.length === 0 :
+    dataSource === "twok" ? !!allTwokCenters && filteredTwokCenters.length === 0 :
+    dataSource === "private" ? !!allPrivateSchools && filteredPrivateSchools.length === 0 :
+    !!allSchools && filteredSchools.length === 0;
+
   // Handle zip code input changes - switches to All Districts when 5 digits entered
   const handleZipChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value.replace(/\D/g, '').slice(0, 5);
@@ -1014,7 +1032,7 @@ export default function MapPage() {
     }
   };
 
-  const filterDropdownsContent = (
+  const filterDropdownsContent = (includeBorough: boolean) => (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2">
       <Select value={dataSource} onValueChange={(val) => {
           setDataSource(val);
@@ -1035,14 +1053,16 @@ export default function MapPage() {
         </SelectContent>
       </Select>
 
+      {includeBorough && boroughDropdown}
+
       <Select value={selectedDistrict} onValueChange={setSelectedDistrict}>
-        <SelectTrigger data-testid="select-map-district" className="h-9">
-          <SelectValue placeholder="District 2" />
+        <SelectTrigger aria-label="District" data-testid="select-map-district" className="h-9">
+          <SelectValue placeholder="All Districts" />
         </SelectTrigger>
         <SelectContent className="z-[9999]">
           <SelectItem value="all">All Districts</SelectItem>
-          {Array.from({ length: 32 }, (_, i) => i + 1).map((d) => (
-            <SelectItem key={d} value={d.toString()}>
+          {districtOptions.map((d) => (
+            <SelectItem key={d} value={d}>
               District {d}
             </SelectItem>
           ))}
@@ -1205,7 +1225,7 @@ export default function MapPage() {
             <MapPin className="w-5 h-5 text-primary" />
             <h1 className="text-xl font-semibold" data-testid="text-map-title">{MAP_META.heading}</h1>
           </div>
-          <div className="text-sm text-muted-foreground">
+          <div role="status" className="text-sm text-muted-foreground">
             {dataSource === "nyceec"
               ? `${filteredNyceecCenters.length} of ${allNyceecCenters?.length ?? 0} centers`
               : dataSource === "twok"
@@ -1216,7 +1236,7 @@ export default function MapPage() {
           </div>
         </div>
 
-        <div className="text-sm text-muted-foreground mb-4 space-y-2"><p>Explore schools by district, grade and program, then open profiles to build your shortlist. {selectedDistrict === 'all' ? 'Showing all community districts.' : `Current view: District ${selectedDistrict}.`}</p><p>A district is not an attendance zone. Markers and ZIP codes do not establish admission eligibility. <a className="text-primary underline" href="https://schoolsearch.schools.nyc/" target="_blank" rel="nofollow noopener noreferrer">Check your exact address with NYCPS</a> · <a className="text-primary underline" href="/guides/nyc-school-district-map-and-zones">Read the districts and zones guide</a></p><p><a className="text-primary underline" href="/compare">Next: compare the schools you find</a></p></div>
+        <div className="text-sm text-muted-foreground mb-4 space-y-2"><p>Explore schools by borough, district, grade and program, then open profiles to build your shortlist. {selectedDistrict !== "all" ? `Current view: District ${selectedDistrict}.` : selectedBorough !== "all" ? `Current view: ${boroughLabel}.` : "Showing all community districts."}</p><p>A district is not an attendance zone. Markers and ZIP codes do not establish admission eligibility. <a className="text-primary underline" href="https://schoolsearch.schools.nyc/" target="_blank" rel="nofollow noopener noreferrer">Check your exact address with NYCPS</a> · <a className="text-primary underline" href="/guides/nyc-school-district-map-and-zones">Read the districts and zones guide</a></p><p><a className="text-primary underline" href="/compare">Next: compare the schools you find</a></p></div>
         <Card className="mb-4 relative z-20">
           <CardContent className="p-4">
             {/* Desktop filters - always visible */}
@@ -1242,13 +1262,14 @@ export default function MapPage() {
                   </Button>
                 )}
               </div>
-              {filterDropdownsContent}
+              {filterDropdownsContent(true)}
             </div>
 
             {/* Mobile filters - collapsible */}
             <div className="md:hidden">
               <Collapsible open={filtersOpen} onOpenChange={setFiltersOpen}>
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center gap-2">
+                  <div className="min-w-[7.5rem] flex-1">{boroughDropdown}</div>
                   <CollapsibleTrigger asChild>
                     <Button variant="outline" size="sm" className="gap-2" data-testid="button-mobile-filters">
                       <Filter className="w-4 h-4" />
@@ -1264,7 +1285,8 @@ export default function MapPage() {
                   {activeFilterCount > 0 && (
                     <Button 
                       variant="ghost" 
-                      size="sm" 
+                      size="sm"
+                      className="ml-auto"
                       onClick={clearFilters}
                       data-testid="button-clear-filters-mobile"
                     >
@@ -1273,7 +1295,7 @@ export default function MapPage() {
                   )}
                 </div>
                 <CollapsibleContent className="pt-4">
-                  {filterDropdownsContent}
+                  {filterDropdownsContent(false)}
                 </CollapsibleContent>
               </Collapsible>
             </div>
@@ -1310,6 +1332,11 @@ export default function MapPage() {
       </div>
 
       <div className="flex-1 container mx-auto px-4 pb-4">
+        {hasNoMatches && activeFilterCount > 0 && (
+          <p className="mb-3 rounded-md border bg-card p-3 text-sm text-muted-foreground">
+            No map results match these filters. Try clearing the ZIP code or another filter.
+          </p>
+        )}
         {/* Helper banner for default view */}
         {selectedDistrict === "2" && dataSource === "schools" && (
           <div className="mb-3 flex items-center justify-between gap-3 p-3 bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 rounded-lg text-sm">
@@ -1326,7 +1353,7 @@ export default function MapPage() {
               className="shrink-0 border-blue-300 dark:border-blue-700 text-blue-700 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-900"
               data-testid="button-show-all-districts"
             >
-              Show All NYC Schools
+              Clear district
             </Button>
           </div>
         )}
