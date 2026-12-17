@@ -6,6 +6,7 @@ import { FALL_2027_SHORTLIST_GUIDES } from './fall-2027-shortlist-guides';
 // Editorial definitions are shared by the HTML renderer and the lazy client route.
 export type GuideLink = { label: string; href: string };
 export type ParentGuide = {
+  programUpdate?: GuideLink;
   slug: string; title: string; description: string; answer: string;
   kind: 'zones' | 'private' | 'continuity' | 'comparison' | 'editorial'; dbns?: string[];
   reviewedAt?: string;

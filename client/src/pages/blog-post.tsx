@@ -6,6 +6,8 @@ import { KINDERGARTEN_APPS_SLUG } from '@shared/kindergarten-apps';
 import { CLASSROOM_ARTICLE } from '@shared/classroomPilot';
 import { FIFTH_GRADE_POST } from '@shared/fifth-grade-class-size-study';
 import { FifthGradeClassSizeContent } from '@shared/FifthGradeClassSizeContent';
+import { lazy, Suspense } from 'react';
+import { BEST_IN_CLASS_POST, kindergartenShare } from '@shared/best-in-class';
 import { ClassroomPilotPreview } from '@/components/ClassroomPilotPreview';
 import { AppHeader } from "@/components/AppHeader";
 import { Footer } from "@/components/Footer";
@@ -53,6 +55,8 @@ import {
   AccordionTrigger 
 } from "@/components/ui/accordion";
 import { HelpCircle } from "lucide-react";
+
+const BestInClassContent = lazy(() => import('@shared/BestInClassContent').then(m => ({ default: m.BestInClassContent })));
 
 function formatDate(dateStr: string): string {
   return new Date(dateStr).toLocaleDateString('en-US', {
@@ -1831,8 +1835,11 @@ export default function BlogPostPage() {
   }
 
   const fifthGradeStudy = post.slug === FIFTH_GRADE_POST.slug;
+  const share = post.slug === BEST_IN_CLASS_POST.slug ? kindergartenShare : undefined;
+  const imageOrigin = share && window.location.hostname.endsWith('.workers.dev')
+    ? window.location.origin : 'https://nycschoolsratings.com';
   const articleImage = post.featuredImage?.startsWith('http') ? post.featuredImage
-    : post.featuredImage ? `https://nycschoolsratings.com${post.featuredImage}` : undefined;
+    : post.featuredImage ? imageOrigin + post.featuredImage : undefined;
   const articleSchema = {
     "@context": "https://schema.org",
     "@type": "Article",
@@ -1862,8 +1869,9 @@ export default function BlogPostPage() {
         title={post.seoTitle ?? `${post.title} | NYC School Ratings`}
         appendSiteName={false}
         description={post.description}
-        ogImage={articleImage}
-        ogType={fifthGradeStudy ? 'article' : undefined}
+        ogImage={share ? imageOrigin + share.src : articleImage}
+        imageDetails={share}
+        ogType={fifthGradeStudy || post.slug === BEST_IN_CLASS_POST.slug ? 'article' : undefined}
         canonicalPath={`/blog/${post.slug}`}
       />
       <StructuredData data={articleSchema} />
@@ -1886,7 +1894,7 @@ export default function BlogPostPage() {
                 Blog
               </Link>
             </li>
-            <li className="flex items-center gap-2">
+            <li className="flex min-w-0 items-center gap-2">
               <ChevronRight className="w-4 h-4" />
               <span className="text-foreground font-medium truncate max-w-[200px] md:max-w-none" data-testid="breadcrumb-current">
                 {post.title.length > 40 ? post.title.substring(0, 40) + '...' : post.title}
@@ -1922,6 +1930,7 @@ export default function BlogPostPage() {
         {post.slug === KINDERGARTEN_APPS_SLUG && <KindergartenAppsContent />}
         {post.slug === CLASSROOM_ARTICLE.slug && <ClassroomPilotPreview view="article" />}
         {fifthGradeStudy && <FifthGradeClassSizeContent/>}
+        {post.slug === BEST_IN_CLASS_POST.slug && <Suspense fallback={<p role="status">{post.description}</p>}><BestInClassContent /></Suspense>}
         {post.slug === "top-nyc-schools-high-crime-neighborhoods-2026" && <DiamondsInTheRoughPost />}
         {post.slug === "does-crime-predict-nyc-school-quality-data-analysis-2026" && <CrimePredictsSchoolQualityPost />}
         {post.slug === "best-nyc-kindergartens-2026" && <BestKindergartensPost />}

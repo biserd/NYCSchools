@@ -90,6 +90,7 @@ import {
 import { getBlogPost, blogPosts } from "@shared/blog-data";
 import { KINDERGARTEN_APPS_SLUG } from "@shared/kindergarten-apps";
 import { FIFTH_GRADE_POST } from "@shared/fifth-grade-class-size-study";
+import { BEST_IN_CLASS_POST, kindergartenShare } from '@shared/best-in-class';
 import { RelatedBlogReading } from '../shared/RelatedBlogReading';
 import { SCHOOL_GUIDE_BY_SLUG } from "@shared/school-guides";
 import { getSchoolSeoMeta } from "@shared/school-seo";
@@ -772,6 +773,8 @@ async function renderBlogPost(slug: string, baseHtml: string): Promise<string | 
   const classroomArticle = slug === CLASSROOM_ARTICLE.slug;
   const classroomArticleHtml = classroomArticle ? await classroomPilotHtml('article') : '';
   const fifthGradeStudy = slug === FIFTH_GRADE_POST.slug;
+  const bestInClassHtml = slug === BEST_IN_CLASS_POST.slug
+    ? renderToStaticMarkup(React.createElement((await import('../shared/BestInClassContent')).BestInClassContent)) : '';
   const fifthGradeHtml = fifthGradeStudy
     ? renderToStaticMarkup(React.createElement((await import('../shared/FifthGradeClassSizeContent')).FifthGradeClassSizeContent)) : '';
   const stage = slug === 'best-nyc-elementary-schools-2026' ? 'elementary' : slug === 'best-nyc-middle-schools-2026' ? 'middle' : null;
@@ -783,9 +786,12 @@ async function renderBlogPost(slug: string, baseHtml: string): Promise<string | 
     if (!data) rankingHtml += '<!-- ranking-data-temporarily-unavailable -->';
   }
   const canonical = `${SITE_ORIGIN}/blog/${slug}`;
-  const ogImage = post.featuredImage
-    ? (post.featuredImage.startsWith("http") ? post.featuredImage : `${SITE_ORIGIN}${post.featuredImage}`)
+  const imageOrigin = bestInClassHtml && process.env.ENVIRONMENT === 'staging' && process.env.APP_URL
+    ? new URL(process.env.APP_URL).origin : SITE_ORIGIN;
+  const cover = post.featuredImage
+    ? (post.featuredImage.startsWith("http") ? post.featuredImage : imageOrigin + post.featuredImage)
     : undefined;
+  const ogImage = bestInClassHtml ? imageOrigin + kindergartenShare.src : cover;
 
   const article = {
     "@context": "https://schema.org",
@@ -801,7 +807,7 @@ async function renderBlogPost(slug: string, baseHtml: string): Promise<string | 
       name: "NYC School Ratings",
       logo: { "@type": "ImageObject", url: `${SITE_ORIGIN}/favicon.png` },
     },
-    image: ogImage ?? DEFAULT_OG_IMAGE,
+    image: cover ?? DEFAULT_OG_IMAGE,
     keywords: post.tags.join(", "),
     articleSection: post.category,
   };
@@ -820,7 +826,7 @@ async function renderBlogPost(slug: string, baseHtml: string): Promise<string | 
       <article>
         <h1>${escapeHtml(post.title)}</h1>
         <p><em>${escapeHtml(post.author)} · ${escapeHtml(post.publishedAt)} · ${escapeHtml(post.readTime)}</em></p>
-        ${appComparisonHtml || classroomArticleHtml || fifthGradeHtml ? '' : `<p>${escapeHtml(post.description)}</p>`}
+        ${bestInClassHtml || (appComparisonHtml || classroomArticleHtml || fifthGradeHtml ? '' : `<p>${escapeHtml(post.description)}</p>`)}
         <p><a href="${SITE_ORIGIN}/blog">Read more articles on NYC School Ratings</a></p>
       </article>`;
 
@@ -834,6 +840,13 @@ async function renderBlogPost(slug: string, baseHtml: string): Promise<string | 
     noindex: classroomArticle && !classroomArticleHtml,
     serverHtml: noscriptHtml + appComparisonHtml + rankingHtml + classroomArticleHtml + fifthGradeHtml + renderToStaticMarkup(React.createElement(RelatedBlogReading, {slug})),
   });
+  if (bestInClassHtml) return rendered
+    .replace(/<meta\s+property="og:type"\s+content="[^"]*"\s*\/?>/i, '<meta property="og:type" content="article" />')
+    .replace('</head>', `<meta property="og:image:width" content="${kindergartenShare.width}" />
+      <meta property="og:image:height" content="${kindergartenShare.height}" />
+      <meta property="og:image:alt" content="${escapeAttr(kindergartenShare.alt)}" />
+      <meta name="twitter:image:alt" content="${escapeAttr(kindergartenShare.alt)}" />
+      <meta name="googlebot" content="max-image-preview:large" /></head>`);
   if (!fifthGradeStudy) return rendered;
   return rendered.replace(/<meta\s+property="og:type"\s+content="[^"]*"\s*\/?>/i,'<meta property="og:type" content="article" />')
     .replace('</head>',`<meta property="og:image:alt" content="${escapeAttr(FIFTH_GRADE_POST.featureAlt)}" />\n<meta property="og:image:width" content="1536" />\n<meta property="og:image:height" content="864" />\n<meta name="twitter:image:alt" content="${escapeAttr(FIFTH_GRADE_POST.featureAlt)}" />\n</head>`);

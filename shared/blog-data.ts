@@ -4,6 +4,7 @@ import { DATA_RELEASE } from './data-release';
 import { KINDERGARTEN_APPS_POST } from './kindergarten-apps';
 import { CLASSROOM_ARTICLE } from './classroomPilot';
 import { FIFTH_GRADE_POST } from './fifth-grade-class-size-study';
+import { BEST_IN_CLASS_POST } from './best-in-class';
 
 export interface BlogPost {
   slug: string;
@@ -21,6 +22,7 @@ export interface BlogPost {
 }
 
 export const blogPosts: BlogPost[] = [
+  BEST_IN_CLASS_POST,
   FIFTH_GRADE_POST,
   CLASSROOM_ARTICLE,
   {...KINDERGARTEN_APPS_POST, tags: [...KINDERGARTEN_APPS_POST.tags]},

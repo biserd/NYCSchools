@@ -4,9 +4,12 @@ import { getBlogPost } from './blog-data';
 import { PARENT_GUIDES, parentGuidePath } from './parent-guides';
 import { KINDERGARTEN_APPS_SLUG } from './kindergarten-apps';
 import { FIFTH_GRADE_POST } from './fifth-grade-class-size-study';
+import { BEST_IN_CLASS_POST } from './best-in-class';
 
 // Editorial, reciprocal links: connect complementary evidence, not rankings to survey scores.
 const connections: [string, string, string][] = [
+  [BEST_IN_CLASS_POST.slug, 'nyc-prek-3k-kindergarten-admissions-demand-2025', 'Compare earlier kindergarten demand with the choices on this year’s application. Past demand cannot predict an offer.'],
+  [BEST_IN_CLASS_POST.slug, 'nyc-early-childhood-survey-2026', 'Moving from pre-K to kindergarten? Use family feedback to prepare questions for a visit, then check the entry programs separately.'],
   [FIFTH_GRADE_POST.slug, 'does-falling-enrollment-mean-smaller-classes', 'Explore how the number of classrooms changes what falling enrollment means for class size.'],
   [FIFTH_GRADE_POST.slug, 'nys-test-results-2026', 'See how the 2026 assessment sources and grade-level reporting fit together.'],
   [KINDERGARTEN_APPS_SLUG, 'best-nyc-kindergartens-2026', 'Pair school research with practical ideas for phonics and math practice at home.'],

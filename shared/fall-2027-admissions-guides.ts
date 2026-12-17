@@ -1,4 +1,5 @@
 import type { ParentGuide } from './parent-guides';
+import { BEST_IN_CLASS_PATH } from './best-in-class';
 
 const enrollment = 'https://www.schools.nyc.gov/enrollment/enroll-grade-by-grade';
 const timeline = { label: 'NYCPS Fall 2027 admissions calendar', href: enrollment };
@@ -13,6 +14,7 @@ const earlyYearsGuide = '/guides/nyc-3k-prek-applications-2027';
 export const FALL_2027_ADMISSIONS_GUIDES: ParentGuide[] = [
   {
     slug: 'nyc-kindergarten-admissions-2027', kind: 'editorial', reviewedAt: '2026-11-14',
+    programUpdate: { label: 'Does NYC’s Best in Class plan change how you rank kindergarten programs?', href: BEST_IN_CLASS_PATH },
     title: 'NYC Kindergarten Admissions 2027: How to Apply',
     description: 'Applying to NYC kindergarten for fall 2027? Check eligibility for children born in 2022, the January 22 deadline, school zones, and how to rank choices in MySchools.',
     answer: 'If your child lives in NYC and was born in 2022, apply for kindergarten for fall 2027. The application opens December 9, 2026 and closes January 22, 2027. Apply even if your child already attends pre-K at the school you want. Your child is guaranteed a public kindergarten seat, but not necessarily at your first choice.',

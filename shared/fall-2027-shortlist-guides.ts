@@ -1,4 +1,5 @@
 import type { GuideLink, ParentGuide } from './parent-guides';
+import { BEST_IN_CLASS_PATH } from './best-in-class';
 import { SURVEY_SOURCE } from './surveys';
 
 const reviewedAt = '2026-11-14';
@@ -57,6 +58,7 @@ export const FALL_2027_SHORTLIST_GUIDES: ParentGuide[] = [
   },
   {
     slug: kindergartenSlug, kind: 'editorial', shortlistMode: 'kindergarten', reviewedAt,
+    programUpdate: { label: 'Compare past dual language and G&T kindergarten listings in all 32 districts', href: BEST_IN_CLASS_PATH },
     title: 'Best NYC Kindergarten Options for Fall 2027: Compare by Borough',
     description: 'Build a fall 2027 NYC kindergarten shortlist with up to two schools per district, published enrollment, grade 3 context, and questions to ask on a visit.',
     answer: 'Start with your zoned option, if you have one, then check one or two schools in a district you can realistically get to. Confirm language access, accessibility, or after-school care before looking at scores. These examples are not a ranking of kindergarten classrooms.',

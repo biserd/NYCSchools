@@ -1,0 +1,2542 @@
+{
+  "source": "https://infohub.nyced.org/docs/default-source/default-document-library/ose/fall-2026---es-directory-data-wgo.xlsx",
+  "sha256": "4651df8ef28116eb2ee1f6314e890111db13b2a968b861d2a751b2ca71214407",
+  "districts": {
+    "1": {
+      "borough": "M",
+      "total": 16,
+      "schools": [
+        {
+          "dbn": "01M015",
+          "name": "P.S. 015 Roberto Clemente",
+          "matched": true,
+          "languages": [],
+          "gt": "District"
+        },
+        {
+          "dbn": "01M020",
+          "name": "P.S. 020 Anna Silver",
+          "matched": true,
+          "languages": [
+            "Chinese",
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "01M110",
+          "name": "P.S. 110 Florence Nightingale",
+          "matched": true,
+          "languages": [],
+          "gt": "District"
+        },
+        {
+          "dbn": "01M184",
+          "name": "P.S. 184m Shuang Wen",
+          "matched": true,
+          "languages": [
+            "Chinese"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "01M188",
+          "name": "P.S. 188 The Island School",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "01M539",
+          "name": "New Explorations into Science, Technology and Math High School",
+          "matched": true,
+          "languages": [],
+          "gt": "Citywide"
+        }
+      ]
+    },
+    "2": {
+      "borough": "M",
+      "total": 36,
+      "schools": [
+        {
+          "dbn": "02M001",
+          "name": "P.S. 001 Alfred E. Smith",
+          "matched": true,
+          "languages": [
+            "Chinese",
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "02M011",
+          "name": "P.S. 011: The Sarah J. Garnet Elementary School",
+          "matched": true,
+          "languages": [],
+          "gt": "District"
+        },
+        {
+          "dbn": "02M033",
+          "name": "P.S. 033 Chelsea Prep",
+          "matched": true,
+          "languages": [],
+          "gt": "District"
+        },
+        {
+          "dbn": "02M077",
+          "name": "P.S. 77 Lower Lab School",
+          "matched": true,
+          "languages": [],
+          "gt": "District"
+        },
+        {
+          "dbn": "02M111",
+          "name": "P.S. 111 Adolph S. Ochs",
+          "matched": true,
+          "languages": [],
+          "gt": "District"
+        },
+        {
+          "dbn": "02M124",
+          "name": "P.S. 124 Yung Wing",
+          "matched": true,
+          "languages": [],
+          "gt": "District"
+        },
+        {
+          "dbn": "02M130",
+          "name": "P.S. 130 Hernando De Soto",
+          "matched": true,
+          "languages": [],
+          "gt": "District"
+        },
+        {
+          "dbn": "02M198",
+          "name": "P.S. 198 Isidor E. Ida Straus",
+          "matched": true,
+          "languages": [],
+          "gt": "District"
+        },
+        {
+          "dbn": "02M217",
+          "name": "P.S./I.S. 217 Roosevelt Island",
+          "matched": true,
+          "languages": [],
+          "gt": "District"
+        }
+      ]
+    },
+    "3": {
+      "borough": "M",
+      "total": 19,
+      "schools": [
+        {
+          "dbn": "03M075",
+          "name": "P.S. 075 Emily Dickinson",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "03M084",
+          "name": "P.S. 084 Lillian Weber",
+          "matched": true,
+          "languages": [
+            "French",
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "03M087",
+          "name": "P.S. 087 William Sherman",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "03M145",
+          "name": "P.S. 145, The Bloomingdale School",
+          "matched": true,
+          "languages": [
+            "Russian",
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "03M163",
+          "name": "P.S. 163 Alfred E. Smith",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "03M165",
+          "name": "P.S. 165 Robert E. Simon",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": "District"
+        },
+        {
+          "dbn": "03M166",
+          "name": "P.S. 166 The Richard Rodgers School of The Arts and Technology",
+          "matched": true,
+          "languages": [],
+          "gt": "District"
+        },
+        {
+          "dbn": "03M180",
+          "name": "P.S. 180 Hugo Newman",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "03M242",
+          "name": "P.S. 242 - The Young Diplomats Magnet Academy",
+          "matched": true,
+          "languages": [
+            "Italian"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "03M334",
+          "name": "The Anderson School",
+          "matched": true,
+          "languages": [],
+          "gt": "Citywide"
+        }
+      ]
+    },
+    "4": {
+      "borough": "M",
+      "total": 18,
+      "schools": [
+        {
+          "dbn": "04M012",
+          "name": "Tag Young Scholars",
+          "matched": true,
+          "languages": [],
+          "gt": "Citywide"
+        },
+        {
+          "dbn": "04M057",
+          "name": "James Weldon Johnson",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "04M072",
+          "name": "The Lexington Academy",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "04M096",
+          "name": "P.S. 096 Joseph Lanzetta",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "04M102",
+          "name": "P.S. 102 Jacques Cartier",
+          "matched": true,
+          "languages": [
+            "Arabic"
+          ],
+          "gt": "District"
+        },
+        {
+          "dbn": "04M112",
+          "name": "P.S. 112 Jose Celso Barbosa",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "04M155",
+          "name": "P.S. 155 William Paca",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "04M182",
+          "name": "The Bilingual Bicultural School",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        }
+      ]
+    },
+    "5": {
+      "borough": "M",
+      "total": 16,
+      "schools": [
+        {
+          "dbn": "05M129",
+          "name": "P.S. 129 John H. Finley",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": "District"
+        },
+        {
+          "dbn": "05M161",
+          "name": "P.S. 161 Pedro Albizu Campos",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "05M175",
+          "name": "P.S. 175 Henry H Garnet",
+          "matched": true,
+          "languages": [],
+          "gt": "District"
+        },
+        {
+          "dbn": "05M200",
+          "name": "P.S. 200- The James McCune Smith School",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        }
+      ]
+    },
+    "6": {
+      "borough": "M",
+      "total": 26,
+      "schools": [
+        {
+          "dbn": "06M004",
+          "name": "P.S. 004 Duke Ellington",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "06M005",
+          "name": "P.S. 005 Ellen Lurie",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "06M008",
+          "name": "P.S. 008 Luis Belliard",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "06M028",
+          "name": "P.S. 028 Wright Brothers",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "06M048",
+          "name": "P.S. 048 P.O. Michael J. Buczek",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "06M098",
+          "name": "P.S. 098 Shorac Kappock",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "06M103",
+          "name": "Dos Puentes Elementary School",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "06M128",
+          "name": "P.S. 128 Audubon",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "06M132",
+          "name": "P.S. 132 Juan Pablo Duarte",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "06M153",
+          "name": "P.S. 153 Adam Clayton Powell",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": "District"
+        },
+        {
+          "dbn": "06M178",
+          "name": "Professor Juan Bosch Public School",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "06M210",
+          "name": "P.S./I.S. 210 - Twenty-first Century Academy for Community Leadership",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "06M311",
+          "name": "Amistad Dual Language School",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "06M348",
+          "name": "Washington Heights Expeditionary Learning School",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "06M513",
+          "name": "Castle Bridge School",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        }
+      ]
+    },
+    "7": {
+      "borough": "X",
+      "total": 17,
+      "schools": [
+        {
+          "dbn": "07X005",
+          "name": "P.S. 5 Port Morris",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "07X018",
+          "name": "P.S. 018 John Peter Zenger",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "07X025",
+          "name": "P.S. 025 Bilingual School",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "07X030",
+          "name": "P.S. 030 Wilton",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "07X049",
+          "name": "P.S. 049 Willis Avenue",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": "District"
+        },
+        {
+          "dbn": "07X161",
+          "name": "P.S. 161 Juan Ponce De Leon School",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "07X277",
+          "name": "P.S. 277",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        }
+      ]
+    },
+    "8": {
+      "borough": "X",
+      "total": 22,
+      "schools": [
+        {
+          "dbn": "08X048",
+          "name": "P.S. 048 Joseph R. Drake",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "08X072",
+          "name": "P.S. 072 Dr. William Dorney",
+          "matched": true,
+          "languages": [],
+          "gt": "District"
+        },
+        {
+          "dbn": "08X333",
+          "name": "The Longwood Academy of Discovery",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        }
+      ]
+    },
+    "9": {
+      "borough": "X",
+      "total": 30,
+      "schools": [
+        {
+          "dbn": "09X011",
+          "name": "P.S. 011 Highbridge",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "09X053",
+          "name": "P.S. 053 Basheer Quisim",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "09X055",
+          "name": "P.S. 055 Benjamin Franklin",
+          "matched": true,
+          "languages": [
+            "Spanish",
+            "Soninke"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "09X070",
+          "name": "P.S. 070 Max Schoenfeld",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "09X073",
+          "name": "P.S. 073 Bronx",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "09X109",
+          "name": "P.S. 109 Sedgwick",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "09X110",
+          "name": "P.S. 110 Theodore Schoenfeld",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "09X126",
+          "name": "P.S. 126 Dr Marjorie H Dunbar",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "09X132",
+          "name": "P.S. 132 Garret A. Morgan",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "09X170",
+          "name": "P.S. 170",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "09X199",
+          "name": "P.S. 199X - The Shakespeare School",
+          "matched": true,
+          "languages": [],
+          "gt": "District"
+        },
+        {
+          "dbn": "09X218",
+          "name": "P.S./I.S. 218 Rafael Hernandez Dual Language Magnet School",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "09X311",
+          "name": "Lucero Elementary School",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "09X443",
+          "name": "The Family School",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "09X449",
+          "name": "Grant Avenue Elementary School",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "09X457",
+          "name": "Sheridan Academy for Young Leaders",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        }
+      ]
+    },
+    "10": {
+      "borough": "X",
+      "total": 41,
+      "schools": [
+        {
+          "dbn": "10X007",
+          "name": "Milton Fein School",
+          "matched": true,
+          "languages": [],
+          "gt": "District"
+        },
+        {
+          "dbn": "10X024",
+          "name": "P.S. 024 Spuyten Duyvil",
+          "matched": true,
+          "languages": [],
+          "gt": "District"
+        },
+        {
+          "dbn": "10X046",
+          "name": "P.S. 046 Edgar Allan Poe",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "10X054",
+          "name": "P.S./I.S. 54",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "10X077",
+          "name": "Bedford Park Elementary School",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "10X085",
+          "name": "P.S. 085 Great Expectations",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "10X207",
+          "name": "P.S. 207",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        }
+      ]
+    },
+    "11": {
+      "borough": "X",
+      "total": 31,
+      "schools": [
+        {
+          "dbn": "11X103",
+          "name": "P.S. 103 Hector Fontanez",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "11X105",
+          "name": "P.S. 105 Sen Abraham Bernstein",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "11X121",
+          "name": "P.S. 121 Throop",
+          "matched": true,
+          "languages": [],
+          "gt": "District"
+        },
+        {
+          "dbn": "11X153",
+          "name": "P.S. 153 Helen Keller",
+          "matched": true,
+          "languages": [],
+          "gt": "District"
+        }
+      ]
+    },
+    "12": {
+      "borough": "X",
+      "total": 21,
+      "schools": [
+        {
+          "dbn": "12X214",
+          "name": "P.S. 214",
+          "matched": true,
+          "languages": [],
+          "gt": "District"
+        },
+        {
+          "dbn": "12X458",
+          "name": "Samara Community School",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": "District"
+        },
+        {
+          "dbn": "12X463",
+          "name": "Urban Scholars Community School",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "12X595",
+          "name": "P.S. 595",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        }
+      ]
+    },
+    "13": {
+      "borough": "K",
+      "total": 19,
+      "schools": [
+        {
+          "dbn": "13K003",
+          "name": "P.S. 003 The Bedford Village",
+          "matched": true,
+          "languages": [
+            "French"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "13K009",
+          "name": "Public School 9 The Sarah Smith Garnet School",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "13K020",
+          "name": "P.S. 020 Clinton Hill",
+          "matched": true,
+          "languages": [
+            "French"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "13K046",
+          "name": "P.S. 046 Edward C. Blum",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "13K054",
+          "name": "P.S. 54 The Detective Rafael Ramos School",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "13K133",
+          "name": "P.S. 133 William A. Butler",
+          "matched": true,
+          "languages": [
+            "French",
+            "Spanish"
+          ],
+          "gt": null
+        }
+      ]
+    },
+    "14": {
+      "borough": "K",
+      "total": 20,
+      "schools": [
+        {
+          "dbn": "14K018",
+          "name": "P.S. 018 Edward Bush",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "14K034",
+          "name": "P.S. 034 Oliver H. Perry",
+          "matched": true,
+          "languages": [
+            "Polish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "14K059",
+          "name": "P.S. 059 The Dawn Best School",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "14K084",
+          "name": "P.S. 084 Jose De Diego",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "14K110",
+          "name": "P.S. 110 The Monitor",
+          "matched": true,
+          "languages": [
+            "French"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "14K132",
+          "name": "P.S. 132 The Conselyea School",
+          "matched": true,
+          "languages": [
+            "Italian"
+          ],
+          "gt": "District"
+        },
+        {
+          "dbn": "14K147",
+          "name": "P.S. 147 Isaac Remsen",
+          "matched": true,
+          "languages": [
+            "Japanese"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "14K157",
+          "name": "P.S./I.S. 157 The Benjamin Franklin Health & Science Academy",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "14K196",
+          "name": "P.S. 196 Ten Eyck",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "14K250",
+          "name": "P.S. 250 George H. Lindsay",
+          "matched": true,
+          "languages": [
+            "Chinese"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "14K319",
+          "name": "P.S. 319",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "14K380",
+          "name": "P.S. 380 John Wayne Elementary",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "14K414",
+          "name": "Brooklyn Arbor Elementary School",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        }
+      ]
+    },
+    "15": {
+      "borough": "K",
+      "total": 28,
+      "schools": [
+        {
+          "dbn": "15K001",
+          "name": "P.S. 001 The Bergen",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "15K015",
+          "name": "P.S. 015 Patrick F. Daly",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "15K024",
+          "name": "P.S. 024",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "15K032",
+          "name": "P.S. 032 Samuel Mills Sprole",
+          "matched": true,
+          "languages": [],
+          "gt": "District"
+        },
+        {
+          "dbn": "15K038",
+          "name": "P.S. 038 The Pacific",
+          "matched": true,
+          "languages": [],
+          "gt": "District"
+        },
+        {
+          "dbn": "15K058",
+          "name": "P.S. 058 The Carroll",
+          "matched": true,
+          "languages": [
+            "French"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "15K094",
+          "name": "P.S. 094 The Henry Longfellow",
+          "matched": true,
+          "languages": [
+            "Chinese",
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "15K124",
+          "name": "P.S. 124 Silas B. Dutcher",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "15K169",
+          "name": "P.S. 169 Sunset Park",
+          "matched": true,
+          "languages": [
+            "Chinese",
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "15K230",
+          "name": "P.S. 230 Doris L. Cohen",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": "District"
+        },
+        {
+          "dbn": "15K456",
+          "name": "The Elizabeth Jennings School for Bold Explorers",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "15K516",
+          "name": "Sunset Park Avenues Elementary School",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "15K896",
+          "name": "The School of Creativity and Innovation",
+          "matched": true,
+          "languages": [
+            "Chinese",
+            "Spanish"
+          ],
+          "gt": null
+        }
+      ]
+    },
+    "16": {
+      "borough": "K",
+      "total": 12,
+      "schools": [
+        {
+          "dbn": "16K005",
+          "name": "P.S. 005 Dr. Ronald McNair",
+          "matched": true,
+          "languages": [
+            "French"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "16K040",
+          "name": "P.S. 040 George W. Carver",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "16K081",
+          "name": "P.S. 081 Thaddeus Stevens",
+          "matched": true,
+          "languages": [],
+          "gt": "District"
+        },
+        {
+          "dbn": "16K243",
+          "name": "P.S. 243K- The Weeksville School",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": "District"
+        },
+        {
+          "dbn": "16K627",
+          "name": "Brighter Choice Community School",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        }
+      ]
+    },
+    "17": {
+      "borough": "K",
+      "total": 21,
+      "schools": [
+        {
+          "dbn": "17K012",
+          "name": "Dr. Jacqueline Peek-Davis School",
+          "matched": true,
+          "languages": [
+            "Chinese (Mandarin)"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "17K138",
+          "name": "P.S. 138 Brooklyn",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "17K189",
+          "name": "P.S. 189 The Bilingual Center",
+          "matched": true,
+          "languages": [
+            "Haitian-Creole",
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "17K249",
+          "name": "P.S. 249 The Caton",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "17K316",
+          "name": "P.S. 316 Elijah Stroud",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": "District"
+        },
+        {
+          "dbn": "17K375",
+          "name": "P.S. 375 Jackie Robinson School",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "17K705",
+          "name": "Brooklyn Arts and Science Elementary School",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "17K770",
+          "name": "P.S. 770 New American Academy",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        }
+      ]
+    },
+    "18": {
+      "borough": "K",
+      "total": 13,
+      "schools": [
+        {
+          "dbn": "18K115",
+          "name": "P.S. 115 Daniel Mucatel School",
+          "matched": true,
+          "languages": [],
+          "gt": "District"
+        },
+        {
+          "dbn": "18K276",
+          "name": "P.S. 276 Louis Marshall",
+          "matched": true,
+          "languages": [
+            "Haitian-Creole"
+          ],
+          "gt": null
+        }
+      ]
+    },
+    "19": {
+      "borough": "K",
+      "total": 23,
+      "schools": [
+        {
+          "dbn": "19K007",
+          "name": "P.S. 007 Abraham Lincoln",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "19K089",
+          "name": "P.S. 089 Cypress Hills",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "19K108",
+          "name": "P.S. 108 Sal Abbracciamento",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "19K149",
+          "name": "P.S. 149 Danny Kaye",
+          "matched": true,
+          "languages": [],
+          "gt": "District"
+        },
+        {
+          "dbn": "19K159",
+          "name": "P.S. 159 Isaac Pitkin",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "19K214",
+          "name": "P.S. 214 Michael Friedsam",
+          "matched": true,
+          "languages": [
+            "Bengali",
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "19K345",
+          "name": "P.S. 345 Patrolman Robert Bolden",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "19K557",
+          "name": "Brooklyn Gardens Elementary School",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        }
+      ]
+    },
+    "20": {
+      "borough": "K",
+      "total": 34,
+      "schools": [
+        {
+          "dbn": "20K030",
+          "name": "P.S./I.S. 30 Mary White Ovington",
+          "matched": true,
+          "languages": [
+            "Arabic"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "20K069",
+          "name": "P.S. 69 Vincent D. Grippo School",
+          "matched": true,
+          "languages": [
+            "Chinese (Mandarin)"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "20K102",
+          "name": "P.S. 102 The Bayview",
+          "matched": true,
+          "languages": [],
+          "gt": "District"
+        },
+        {
+          "dbn": "20K104",
+          "name": "P.S./I.S. 104 The Fort Hamilton School",
+          "matched": true,
+          "languages": [],
+          "gt": "District"
+        },
+        {
+          "dbn": "20K112",
+          "name": "P.S. 112 Lefferts Park",
+          "matched": true,
+          "languages": [
+            "Italian"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "20K164",
+          "name": "P.S. 164 Caesar Rodney",
+          "matched": true,
+          "languages": [],
+          "gt": "District"
+        },
+        {
+          "dbn": "20K170",
+          "name": "Ralph A. Fabrizio School",
+          "matched": true,
+          "languages": [
+            "Chinese"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "20K176",
+          "name": "P.S. 176 Ovington",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "20K200",
+          "name": "P.S. 200 Benson School",
+          "matched": true,
+          "languages": [
+            "Russian"
+          ],
+          "gt": "District"
+        },
+        {
+          "dbn": "20K204",
+          "name": "P.S. 204 Vince Lombardi",
+          "matched": true,
+          "languages": [
+            "Chinese"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "20K205",
+          "name": "P.S. 205 Clarion",
+          "matched": true,
+          "languages": [],
+          "gt": "District"
+        },
+        {
+          "dbn": "20K229",
+          "name": "P.S. 229 Dyker",
+          "matched": true,
+          "languages": [
+            "Chinese (Mandarin)"
+          ],
+          "gt": "District"
+        },
+        {
+          "dbn": "20K413",
+          "name": "Joanne Seminara School of Law and Medicine",
+          "matched": true,
+          "languages": [
+            "Arabic"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "20K503",
+          "name": "P.S. 503: The School of Discovery",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "20K506",
+          "name": "P.S. 506: The School of Journalism & Technology",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "20K686",
+          "name": "Brooklyn School of Inquiry",
+          "matched": true,
+          "languages": [],
+          "gt": "Citywide"
+        },
+        {
+          "dbn": "20K939",
+          "name": "Sunset School of Cultural Learning",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        }
+      ]
+    },
+    "21": {
+      "borough": "K",
+      "total": 22,
+      "schools": [
+        {
+          "dbn": "21K090",
+          "name": "P.S. 90 Edna Cohen School",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "21K095",
+          "name": "P.S. 095 The Gravesend",
+          "matched": true,
+          "languages": [],
+          "gt": "District"
+        },
+        {
+          "dbn": "21K099",
+          "name": "P.S. 099 Isaac Asimov",
+          "matched": true,
+          "languages": [],
+          "gt": "District"
+        },
+        {
+          "dbn": "21K101",
+          "name": "P.S. 101 The Verrazano",
+          "matched": true,
+          "languages": [
+            "Chinese",
+            "Chinese (Mandarin)"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "21K215",
+          "name": "P.S. 215 Morris H. Weiss",
+          "matched": true,
+          "languages": [],
+          "gt": "District"
+        },
+        {
+          "dbn": "21K225",
+          "name": "P.S. K225 - The Eileen E. Zaglin",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "21K238",
+          "name": "P.S. 238 Anne Sullivan",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "21K253",
+          "name": "P.S. 253",
+          "matched": true,
+          "languages": [
+            "Russian",
+            "Spanish"
+          ],
+          "gt": null
+        }
+      ]
+    },
+    "22": {
+      "borough": "K",
+      "total": 27,
+      "schools": [
+        {
+          "dbn": "22K052",
+          "name": "P.S. 052 Sheepshead Bay",
+          "matched": true,
+          "languages": [],
+          "gt": "District"
+        },
+        {
+          "dbn": "22K139",
+          "name": "P.S. 139 Alexine A. Fenty",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "22K193",
+          "name": "P.S. 193 Gil Hodges",
+          "matched": true,
+          "languages": [],
+          "gt": "District"
+        },
+        {
+          "dbn": "22K195",
+          "name": "P.S. 195 Manhattan Beach",
+          "matched": true,
+          "languages": [],
+          "gt": "District"
+        },
+        {
+          "dbn": "22K197",
+          "name": "P.S. 197 - The Kings Highway Academy",
+          "matched": true,
+          "languages": [],
+          "gt": "District"
+        },
+        {
+          "dbn": "22K206",
+          "name": "P.S. 206 Joseph F Lamb",
+          "matched": true,
+          "languages": [
+            "Russian"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "22K236",
+          "name": "P.S. 236 Mill Basin",
+          "matched": true,
+          "languages": [],
+          "gt": "District"
+        }
+      ]
+    },
+    "23": {
+      "borough": "K",
+      "total": 15,
+      "schools": [
+        {
+          "dbn": "23K137",
+          "name": "P.S. 137 Rachel Jean Mitchell",
+          "matched": true,
+          "languages": [],
+          "gt": "District"
+        },
+        {
+          "dbn": "23K155",
+          "name": "P.S./ I.S. 155 Nicholas Herkimer",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "23K401",
+          "name": "Christopher Avenue Community School",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        }
+      ]
+    },
+    "24": {
+      "borough": "Q",
+      "total": 33,
+      "schools": [
+        {
+          "dbn": "24Q007",
+          "name": "P.S. 007 Louis F. Simeone",
+          "matched": true,
+          "languages": [
+            "Chinese",
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "24Q013",
+          "name": "P.S. 013 Clement C. Moore",
+          "matched": true,
+          "languages": [
+            "Chinese",
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "24Q014",
+          "name": "P.S. 014 Fairview",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "24Q016",
+          "name": "P.S. Q016 The Nancy DeBenedittis School",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "24Q019",
+          "name": "P.S. 019 Marino Jeantet",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "24Q081",
+          "name": "P.S. 81Q Jean Paul Richter",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "24Q088",
+          "name": "P.S. 088 Seneca",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "24Q089",
+          "name": "P.S. 89Q: The Jose Peralta School of Dreamers",
+          "matched": true,
+          "languages": [
+            "Bengali",
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "24Q102",
+          "name": "P.S. 102 Bayview",
+          "matched": true,
+          "languages": [
+            "Chinese"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "24Q110",
+          "name": "P.S. 110",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "24Q119",
+          "name": "P.S./I.S. 119 The Glendale",
+          "matched": true,
+          "languages": [],
+          "gt": "District"
+        },
+        {
+          "dbn": "24Q143",
+          "name": "P.S. 143 Louis Armstrong",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "24Q153",
+          "name": "P.S. 153 Maspeth Elem",
+          "matched": true,
+          "languages": [
+            "Polish"
+          ],
+          "gt": "District"
+        },
+        {
+          "dbn": "24Q211",
+          "name": "Elm Tree Elementary School",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "24Q229",
+          "name": "P.S. 229 Emanuel Kaplan",
+          "matched": true,
+          "languages": [],
+          "gt": "District"
+        },
+        {
+          "dbn": "24Q290",
+          "name": "A.C.E. Academy for Scholars at the Geraldine Ferraro Campus",
+          "matched": true,
+          "languages": [],
+          "gt": "District"
+        },
+        {
+          "dbn": "24Q330",
+          "name": "Helen M. Marshall School",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        }
+      ]
+    },
+    "25": {
+      "borough": "Q",
+      "total": 26,
+      "schools": [
+        {
+          "dbn": "25Q020",
+          "name": "P.S. 020 John Bowne",
+          "matched": true,
+          "languages": [
+            "Chinese"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "25Q021",
+          "name": "P.S. 021 Edward Hart",
+          "matched": true,
+          "languages": [
+            "Chinese",
+            "Spanish"
+          ],
+          "gt": "District"
+        },
+        {
+          "dbn": "25Q032",
+          "name": "P.S. 032 State Street",
+          "matched": true,
+          "languages": [
+            "Korean"
+          ],
+          "gt": "District"
+        },
+        {
+          "dbn": "25Q079",
+          "name": "P.S. 079 Francis Lewis",
+          "matched": true,
+          "languages": [],
+          "gt": "District"
+        },
+        {
+          "dbn": "25Q107",
+          "name": "P.S. 107 Thomas A Dooley",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "25Q163",
+          "name": "P.S. 163 Flushing Heights",
+          "matched": true,
+          "languages": [
+            "Chinese"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "25Q165",
+          "name": "P.S. 165 Edith K. Bergtraum",
+          "matched": true,
+          "languages": [],
+          "gt": "District"
+        },
+        {
+          "dbn": "25Q201",
+          "name": "P.S. 201 The Discovery School for Inquiry and Research",
+          "matched": true,
+          "languages": [
+            "Chinese",
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "25Q209",
+          "name": "P.S. 209 Clearview Gardens",
+          "matched": true,
+          "languages": [],
+          "gt": "District"
+        }
+      ]
+    },
+    "26": {
+      "borough": "Q",
+      "total": 23,
+      "schools": [
+        {
+          "dbn": "26Q046",
+          "name": "P.S. 046 Alley Pond",
+          "matched": true,
+          "languages": [],
+          "gt": "District"
+        },
+        {
+          "dbn": "26Q115",
+          "name": "The James J. Ambrose School",
+          "matched": true,
+          "languages": [],
+          "gt": "District"
+        },
+        {
+          "dbn": "26Q133",
+          "name": "P.S. 133 The Bellerose School of Excellence",
+          "matched": true,
+          "languages": [],
+          "gt": "District"
+        },
+        {
+          "dbn": "26Q162",
+          "name": "P.S. 162 John Golden",
+          "matched": true,
+          "languages": [
+            "Chinese"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "26Q173",
+          "name": "P.S. 173 Fresh Meadows",
+          "matched": true,
+          "languages": [
+            "Chinese"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "26Q188",
+          "name": "P.S. 188 Kingsbury",
+          "matched": true,
+          "languages": [],
+          "gt": "District"
+        },
+        {
+          "dbn": "26Q203",
+          "name": "P.S. 203 Oakland Gardens",
+          "matched": true,
+          "languages": [
+            "Chinese (Mandarin)"
+          ],
+          "gt": "District"
+        }
+      ]
+    },
+    "27": {
+      "borough": "Q",
+      "total": 38,
+      "schools": [
+        {
+          "dbn": "27Q042",
+          "name": "P.S./M.S 042 R. Vernam",
+          "matched": true,
+          "languages": [],
+          "gt": "District"
+        },
+        {
+          "dbn": "27Q060",
+          "name": "P.S. 060 Woodhaven",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "27Q097",
+          "name": "P.S. 097 Forest Park",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "27Q108",
+          "name": "P.S. 108 Captain Vincent G. Fowler",
+          "matched": true,
+          "languages": [],
+          "gt": "District"
+        },
+        {
+          "dbn": "27Q197",
+          "name": "P.S. 197 The Ocean School",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "27Q253",
+          "name": "The Randolph Holder School for Social Justice",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        }
+      ]
+    },
+    "28": {
+      "borough": "Q",
+      "total": 27,
+      "schools": [
+        {
+          "dbn": "28Q082",
+          "name": "P.S. 082 Hammond",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "28Q086",
+          "name": "P.S. Q086",
+          "matched": true,
+          "languages": [
+            "Bengali",
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "28Q121",
+          "name": "P.S. 121 Queens",
+          "matched": true,
+          "languages": [],
+          "gt": "District"
+        },
+        {
+          "dbn": "28Q160",
+          "name": "P.S. 160 Walter Francis Bishop",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "28Q174",
+          "name": "P.S. 174 William Sidney Mount",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": "District"
+        },
+        {
+          "dbn": "28Q220",
+          "name": "P.S. 220 Edward Mandel",
+          "matched": true,
+          "languages": [],
+          "gt": "District"
+        },
+        {
+          "dbn": "28Q354",
+          "name": "The Jermaine L. Green STEM Institute of Queens",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        }
+      ]
+    },
+    "29": {
+      "borough": "Q",
+      "total": 28,
+      "schools": [
+        {
+          "dbn": "29Q095",
+          "name": "P.S. 095 Eastwood",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "29Q116",
+          "name": "P.S./I.S. 116 William C. Hughley",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "29Q118",
+          "name": "P.S. 118 Lorraine Hansberry",
+          "matched": true,
+          "languages": [],
+          "gt": "District"
+        },
+        {
+          "dbn": "29Q176",
+          "name": "P.S. 176 Cambria Heights",
+          "matched": true,
+          "languages": [],
+          "gt": "District"
+        }
+      ]
+    },
+    "30": {
+      "borough": "Q",
+      "total": 32,
+      "schools": [
+        {
+          "dbn": "30Q017",
+          "name": "P.S. 017 Henry David Thoreau",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "30Q076",
+          "name": "P.S. 076 William Hallet",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "30Q085",
+          "name": "P.S. 085 Judge Charles Vallone",
+          "matched": true,
+          "languages": [],
+          "gt": "District"
+        },
+        {
+          "dbn": "30Q092",
+          "name": "P.S. 092 Harry T. Stewart Sr.",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "30Q112",
+          "name": "P.S. 112 Dutch Kills",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "30Q122",
+          "name": "P.S. 122 Mamie Fay",
+          "matched": true,
+          "languages": [],
+          "gt": "District"
+        },
+        {
+          "dbn": "30Q127",
+          "name": "P.S. 127 Aerospace Science Magnet School",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "30Q149",
+          "name": "P.S. 149 Christa McAuliffe",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "30Q150",
+          "name": "P.S. 150 Queens",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": "District"
+        },
+        {
+          "dbn": "30Q166",
+          "name": "P.S. 166 Henry Gradstein",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": "District"
+        },
+        {
+          "dbn": "30Q212",
+          "name": "P.S. 212",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "30Q222",
+          "name": "P.S. Q222 - Fire Fighter Christopher A. Santora School",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "30Q228",
+          "name": "The Ivan Lafayette Early Childhood School of the Arts",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "30Q280",
+          "name": "PS280Q: Home of the Lionhearts",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "30Q300",
+          "name": "The 30th Avenue School (G&T Citywide)",
+          "matched": true,
+          "languages": [],
+          "gt": "Citywide"
+        },
+        {
+          "dbn": "30Q329",
+          "name": "East Elmhurst Community School",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "30Q398",
+          "name": "The Hector Figueroa School",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        }
+      ]
+    },
+    "31": {
+      "borough": "R",
+      "total": 51,
+      "schools": [
+        {
+          "dbn": "31R003",
+          "name": "P.S. 003 The Margaret Gioiosa School",
+          "matched": true,
+          "languages": [],
+          "gt": "District"
+        },
+        {
+          "dbn": "31R008",
+          "name": "P.S. 8 Shirlee Solomon",
+          "matched": true,
+          "languages": [],
+          "gt": "District"
+        },
+        {
+          "dbn": "31R016",
+          "name": "P.S. 016 John J. Driscoll",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "31R019",
+          "name": "P.S. 019 The Curtis School",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "31R022",
+          "name": "P.S. 022 Graniteville",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "31R041",
+          "name": "The Stephanie A. Vierno School",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "31R042",
+          "name": "P.S. 042 Eltingville",
+          "matched": true,
+          "languages": [],
+          "gt": "District"
+        },
+        {
+          "dbn": "31R044",
+          "name": "P.S. 044 Thomas C. Brown",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "31R045",
+          "name": "P.S. 045 John Tyler",
+          "matched": true,
+          "languages": [],
+          "gt": "District"
+        },
+        {
+          "dbn": "31R050",
+          "name": "P.S. 050 Frank Hankinson",
+          "matched": true,
+          "languages": [],
+          "gt": "District"
+        },
+        {
+          "dbn": "31R053",
+          "name": "The Barbara Esselborn School",
+          "matched": true,
+          "languages": [],
+          "gt": "District"
+        },
+        {
+          "dbn": "31R084",
+          "name": "The Waverly Academy of Empowered Learners",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        }
+      ]
+    },
+    "32": {
+      "borough": "K",
+      "total": 13,
+      "schools": [
+        {
+          "dbn": "32K075",
+          "name": "P.S. 075 Mayda Cortiella",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "32K086",
+          "name": "P.S. 086 The Irvington",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "32K106",
+          "name": "P.S. 106 Edward Everett Hale",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "32K116",
+          "name": "P.S. 116 Elizabeth L Farrell",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "32K123",
+          "name": "P.S. 123 Suydam",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "32K145",
+          "name": "P.S. 145 Andrew Jackson",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "32K151",
+          "name": "P.S. 151 Lyndon B. Johnson",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "32K274",
+          "name": "P.S. 274 Kosciusko",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "32K299",
+          "name": "P.S. 299 Thomas Warren Field",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        },
+        {
+          "dbn": "32K376",
+          "name": "P.S. 376",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": "District"
+        },
+        {
+          "dbn": "32K384",
+          "name": "P.S. /I.S. 384 Frances E. Carter",
+          "matched": true,
+          "languages": [
+            "Spanish"
+          ],
+          "gt": null
+        }
+      ]
+    }
+  }
+}

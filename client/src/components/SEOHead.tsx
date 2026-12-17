@@ -6,6 +6,7 @@ interface SEOHeadProps {
   description?: string;
   keywords?: string;
   ogImage?: string;
+  imageDetails?: {width:number; height:number; alt:string};
   ogType?: 'website' | 'article';
   canonicalPath?: string;
   noindex?: boolean;
@@ -26,6 +27,7 @@ export function SEOHead({
   title,
   description = DEFAULT_DESCRIPTION,
   ogImage = DEFAULT_OG_IMAGE,
+  imageDetails,
   ogType = 'website',
   canonicalPath,
   noindex = false,
@@ -112,6 +114,12 @@ export function SEOHead({
     setMetaTag('twitter:title', fullTitle);
     setMetaTag('twitter:description', description);
     setMetaTag('twitter:image', ogImage);
+    if (imageDetails) {
+      setMetaTag('og:image:width', String(imageDetails.width), true);
+      setMetaTag('og:image:height', String(imageDetails.height), true);
+      setMetaTag('og:image:alt', imageDetails.alt, true);
+      setMetaTag('twitter:image:alt', imageDetails.alt);
+    }
 
     setCanonical(canonicalUrl);
 
@@ -127,7 +135,7 @@ export function SEOHead({
         }
       });
     };
-  }, [fullTitle, description, ogImage, ogType, canonicalUrl, noindex]);
+  }, [fullTitle, description, ogImage, imageDetails, ogType, canonicalUrl, noindex]);
 
   return null;
 }
